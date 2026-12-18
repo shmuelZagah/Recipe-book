@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Recipe_book.Helpers;
+using Recipe_book.Ingredients;
 using Recipe_book.Models.Cloud;
 using Recipe_book.Models.Shopping;
 using Recipe_book.ViewModels;
@@ -23,56 +24,63 @@ public class ShoppingListActionService
         _database = database;
     }
 
-    /// <summary>
-    /// Processes and saves a new combined static shopping list aggregated from multiple existing source lists.
-    /// </summary>
+    /// <summary>Saves a new list made of several existing lists. The same product (plural or singular, g or kg) becomes one line.</summary>
     public async Task MergeListsAsync(int newListId, List<SavedShoppingList> sourceLists)
     {
-        var aggregatedItems = new List<SavedShoppingListItem>();
-        string NormalizeUnit(string u) => string.IsNullOrWhiteSpace(u) || u.Trim() == "יחידות" ? "יחידות" : u.Trim();
-
+        var merged = new List<SavedShoppingListItem>();
         foreach (var list in sourceLists)
-        {
-            var items = await _database.GetItemsForShoppingListAsync(list.Id);
-
-            foreach (var item in items)
-            {
-                string cleanName = item.Name?.Trim() ?? "";
-                string cleanUnit = NormalizeUnit(item.Unit);
-
-                var variations = TextHelpers.GetPossibleSingulars(cleanName);
-                SavedShoppingListItem match = null;
-
-                foreach (var aggItem in aggregatedItems)
+            foreach (var item in await _database.GetItemsForShoppingListAsync(list.Id))
+                merged.Add(new SavedShoppingListItem
                 {
-                    var aggVariations = TextHelpers.GetPossibleSingulars(aggItem.Name);
-                    if (NormalizeUnit(aggItem.Unit) == cleanUnit && variations.Intersect(aggVariations).Any())
-                    {
-                        match = aggItem;
-                        break;
-                    }
-                }
+                    ListId = newListId, Name = item.Name, Quantity = item.Quantity, Unit = item.Unit,
+                    Category = string.IsNullOrWhiteSpace(item.Category) ? "כללי" : item.Category,
+                });
 
-                if (match != null)
-                {
-                    match.Quantity += item.Quantity;
-                }
-                else
-                {
-                    aggregatedItems.Add(new SavedShoppingListItem
-                    {
-                        ListId = newListId,
-                        Name = cleanName,
-                        Quantity = item.Quantity,
-                        Unit = cleanUnit,
-                        Category = string.IsNullOrWhiteSpace(item.Category) ? "כללי" : item.Category,
-                        IsBought = false
-                    });
-                }
-            }
-        }
+        ShoppingMerger.Merge(merged, Lexicon.Current);
+        foreach (var item in merged) item.UpdateDisplayText();
+        await _database.SaveStaticShoppingListItemsAsync(newListId, merged);
+    }
 
-        await _database.SaveStaticShoppingListItemsAsync(newListId, aggregatedItems);
+    /// <summary>Adds a typed line to a list, merging it into the same product when it is already there.</summary>
+    public async Task<SavedShoppingListItem> AddAsync(int listId, Parsed line, string category)
+    {
+        var items = await _database.GetItemsForShoppingListAsync(listId);
+        var item = ShoppingMerger.Add(items, line, Lexicon.Current, () => new SavedShoppingListItem { ListId = listId, Category = category });
+        await _database.SaveShoppingListItemAsync(item);
+        return item;
+    }
+
+    public async Task AddToTemplateAsync(int templateId, Parsed line, string category)
+    {
+        var items = await _database.GetItemsForAbstractListAsync(templateId);
+        var item = ShoppingMerger.Add(items, line, Lexicon.Current, () => new AbstractShoppingListItem { ListId = templateId, Category = category });
+        await _database.SaveAbstractShoppingListItemAsync(item);
+    }
+
+    /// <summary>
+    /// The user fixed how an item is written: remember it, fix it in every list and template, and merge the lines that became equal.
+    /// Shared lists are skipped: the cloud keys their items by name.
+    /// </summary>
+    public async Task CorrectEverywhereAsync(string oldPhrase, string newText)
+    {
+        var target = Corrections.Teach(oldPhrase, newText, Lexicon.Current);
+
+        foreach (var list in (await _database.GetSavedShoppingListsAsync()).Where(l => !l.IsShared))
+            await FixAsync(await _database.GetItemsForShoppingListAsync(list.Id), oldPhrase, target,
+                           _database.SaveShoppingListItemAsync, _database.DeleteShoppingListItemAsync);
+
+        foreach (var template in await _database.GetAbstractShoppingListsAsync())
+            await FixAsync(await _database.GetItemsForAbstractListAsync(template.Id), oldPhrase, target,
+                           _database.SaveAbstractShoppingListItemAsync, _database.DeleteAbstractShoppingListItemAsync);
+    }
+
+    private static async Task FixAsync<T>(List<T> items, string oldPhrase, Parsed target, Func<T, Task<int>> save, Func<T, Task<int>> delete) where T : IShoppingLine
+    {
+        var (fixedCount, absorbed) = Corrections.Apply(items, oldPhrase, target, Lexicon.Current);
+        if (fixedCount == 0 && absorbed.Count == 0) return;
+
+        foreach (var item in absorbed) await delete(item);
+        foreach (var item in items) await save(item);
     }
 
     /// <summary>

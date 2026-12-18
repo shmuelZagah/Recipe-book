@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Plugin.Firebase.Firestore;
 using Recipe_book.Helpers;
+using Recipe_book.Ingredients;
 using Recipe_book.Models.Cloud;
 using Recipe_book.Models.Enums;
 using Recipe_book.Models.Shopping;
@@ -475,8 +476,7 @@ public partial class ShoppingListViewModel : ObservableObject
 
         // מעבירים לחלון את הכמות, ואת הטקסט הנוכחי 
         EditModalQuantity = item.Quantity;
-        EditModalText = !string.IsNullOrWhiteSpace(item.CustomDisplay) ? item.CustomDisplay :
-                        (!string.IsNullOrWhiteSpace(item.Unit) ? $"{item.Unit} {item.Name}" : item.Name);
+        EditModalText = Corrections.Phrase(item);
 
         IsEditDisplayModalOpen = true;
     }
@@ -490,68 +490,32 @@ public partial class ShoppingListViewModel : ObservableObject
         EditModalText = string.Empty;
     }
 
-    // 3. שמירה, עדכון, ולמידה!
+    // 3. שמירה: התיקון נזכר, וחל על כל הרשימות והתבניות
     [RelayCommand]
     public async Task SaveEditDisplayAsync()
     {
-        // אם אין מצרך או שהטקסט ריק - סוגרים ויוצאים
-        if (_itemBeingEdited == null || string.IsNullOrWhiteSpace(EditModalText))
-        {
-            CloseEditDisplayModal();
-            return;
-        }
-
         var item = _itemBeingEdited;
-        IsEditDisplayModalOpen = false;
+        string newText = EditModalText?.Trim() ?? "";
+        CloseEditDisplayModal();
 
-        // בודקים אם בכלל היה שינוי
-        string currentText = !string.IsNullOrWhiteSpace(item.CustomDisplay) ? item.CustomDisplay :
-                            (!string.IsNullOrWhiteSpace(item.Unit) ? $"{item.Unit} {item.Name}" : item.Name);
+        if (item == null || newText.Length == 0) return;
+        string oldPhrase = Corrections.Phrase(item);
+        if (Hebrew.Key(newText) == Hebrew.Key(oldPhrase)) return;
 
-        if (EditModalText.Trim() == currentText)
+        if (!IsEditingTemplateMode && CurrentShoppingList is { IsShared: true })
         {
-            _itemBeingEdited = null;
-            return;
+            // the cloud keys shared items by name, so a shared item keeps its name and only gets the new text
+            item.CustomDisplay = newText;
+            item.UpdateDisplayText();
+            await _database.SaveShoppingListItemAsync(item);
+            await PushToCloudAsync(item);
+        }
+        else
+        {
+            await _actionService.CorrectEverywhereAsync(oldPhrase, newText);
         }
 
-        bool isPlural = item.Quantity > 1 || (item.Quantity != 1 && item.Quantity > 0);
-
-        // --- א. עדכון המצרך ---
-        item.CustomDisplay = EditModalText.Trim();
-        item.UpdateDisplayText();
-        await _database.SaveShoppingListItemAsync(item);
-
-        // --- ב. אימון המודל (הזיכרון) ---
-        string safeUnit = string.IsNullOrWhiteSpace(item.Unit) ? "" : item.Unit;
-        var dict = await _database.GetUserDictionaryAsync(item.Name, safeUnit) ?? new UserDictionary
-        {
-            ItemBaseName = item.Name,
-            UnitBaseName = safeUnit
-        };
-
-        if (isPlural) dict.PluralDisplay = item.CustomDisplay;
-        else dict.SingularDisplay = item.CustomDisplay;
-
-        await _database.SaveUserDictionaryAsync(dict);
-
-        // --- ג. סנכרון ויראלי לענן ---
-        if (CurrentShoppingList != null && CurrentShoppingList.IsShared)
-        {
-            var firestore = new FirestoreService();
-            var dto = new SharedCloudItemDto
-            {
-                DocumentId = item.Name.Replace("/", "_"),
-                N = item.Name,
-                Q = item.Quantity,
-                U = item.Unit,
-                C = item.Category,
-                IsBought = item.IsBought,
-                CD = item.CustomDisplay
-            };
-            await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-        }
-
-        _itemBeingEdited = null;
+        await GenerateListAsync();
     }
 
     [RelayCommand]
@@ -573,265 +537,76 @@ public partial class ShoppingListViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(FreeTextInput)) return;
 
-        var parsedResult = TextHelpers.ParseIngredientText(FreeTextInput);
-
+        string text = FreeTextInput;
         IsFreeTextModalOpen = false;
 
-        if (string.IsNullOrWhiteSpace(parsedResult.Name)) return;
-
-        string itemName = parsedResult.Name;
-        double addedQty = parsedResult.Quantity;
-        string safeUnit = parsedResult.Unit;
-        string rawText = parsedResult.RawText; // הטקסט שהמשתמש כתב בלי המספר!
-        string finalCategory = null;
-
-        var itemVariations = TextHelpers.GetPossibleSingulars(itemName);
-
-        double normalizedAddedQty = addedQty;
-        string normalizedSafeUnit = safeUnit;
-
-        if (safeUnit == "ק״ג") { normalizedAddedQty = addedQty * 1000; normalizedSafeUnit = "גרם"; }
-        else if (safeUnit == "ליטר") { normalizedAddedQty = addedQty * 1000; normalizedSafeUnit = "מ״ל"; }
-
-        // שלב א' - נרמול
-        var conversions = await _database.GetIngredientConversionsAsync();
-        var convMatch = conversions.FirstOrDefault(c => itemVariations.Any(p => p == c.Keyword));
-
-        string pluralToSave = null;
-
-        if (convMatch != null && !string.IsNullOrWhiteSpace(convMatch.Category))
-        {
-            finalCategory = convMatch.Category;
-
-            if (itemName != convMatch.Keyword && string.IsNullOrWhiteSpace(convMatch.PluralKeyword))
-            {
-                convMatch.PluralKeyword = itemName;
-                await _database.UpdateIngredientConversionAsync(convMatch);
-            }
-
-            pluralToSave = convMatch.PluralKeyword;
-
-            var packagingUnits = new List<string> { "חבילה", "קופסה", "בקבוק", "צנצנת", "פחית", "שקית", "מארז", "קרטון" };
-            if (!packagingUnits.Contains(safeUnit))
-            {
-                itemName = convMatch.Keyword;
-            }
-
-            itemVariations = itemVariations.Union(TextHelpers.GetPossibleSingulars(itemName)).ToList();
-        }
-        else
-        {
-            // מוודאים ש"כללי" נמצאת כאופציה לבחירה מתוך הרשימה
-            var categoriesList = AppConstants.ShoppingCategories.ToList();
-            if (!categoriesList.Contains("כללי")) categoriesList.Add("כללי");
-
-            // מקפיצים חלון עם כפתור "ביטול" אמיתי
-            string selectedCategory = await Application.Current.MainPage.DisplayActionSheet(
-                $"לאיזו מחלקה שייך '{itemName}'?",
-                "ביטול",
-                null,
-                categoriesList.ToArray());
-
-            // אם המשתמש לחץ על "ביטול" או מחוץ לחלון - עוצרים הכל ולא מוסיפים כלום!
-            if (selectedCategory == "ביטול" || string.IsNullOrEmpty(selectedCategory))
-            {
-                return;
-            }
-
-            finalCategory = selectedCategory;
-
-            var newConversion = new Recipe_book.Models.Recipes.IngredientConversion
-            {
-                Keyword = itemName,
-                BaseUnit = safeUnit,
-                AmountPerCup = 0,
-                Category = finalCategory
-            };
-            await _database.AddIngredientConversionAsync(newConversion);
-        }
-
-        // ==========================================
-        // הזיכרון החכם מכה שנית - למידה אוטומטית!
-        // ==========================================
-        string actualUnitToSave = normalizedSafeUnit == "יחידות" ? "" : normalizedSafeUnit;
-        var dict = await _database.GetUserDictionaryAsync(itemName, actualUnitToSave) ?? new UserDictionary { ItemBaseName = itemName, UnitBaseName = actualUnitToSave };
-
-        // הלמידה האגרסיבית: ברגע שהקלדת, הוא שומר את הסגנון שלך מיד!
-        if (!string.IsNullOrWhiteSpace(rawText))
-        {
-            if (addedQty > 1 || (addedQty != 1 && addedQty > 0))
-                dict.PluralDisplay = rawText; // שומר "קרטונים של פחיות סודה"
-            else
-                dict.SingularDisplay = rawText; // שומר "קרטון פחיות סודה" או "חבילת סוכריות"
-
-            await _database.SaveUserDictionaryAsync(dict);
-        }
-
-        bool wasMerged = false;
-
-        // שלב ב' - חיפוש ומיזוג
-        if (IsEditingTemplateMode)
-        {
-            var templateItems = await _database.GetItemsForAbstractListAsync(CurrentAbstractTemplate.Id);
-            var match = templateItems.FirstOrDefault(i =>
-            {
-                if (!itemVariations.Intersect(TextHelpers.GetPossibleSingulars(i.Name)).Any()) return false;
-                string iUnit = string.IsNullOrWhiteSpace(i.Unit) ? "יחידות" : i.Unit;
-                string normalizedIUnit = iUnit == "ק״ג" ? "גרם" : (iUnit == "ליטר" ? "מ״ל" : iUnit);
-                return normalizedSafeUnit == normalizedIUnit;
-            });
-
-            if (match != null)
-            {
-                double existingQty = match.Quantity;
-                string existingUnit = string.IsNullOrWhiteSpace(match.Unit) ? "יחידות" : match.Unit;
-                if (existingUnit == "ק״ג" || existingUnit == "ליטר") existingQty *= 1000;
-
-                double totalBaseQty = existingQty + normalizedAddedQty;
-                string finalUnit = normalizedSafeUnit;
-
-                if ((finalUnit == "גרם" || finalUnit == "מ״ל") && totalBaseQty >= 1000)
-                {
-                    totalBaseQty /= 1000.0;
-                    finalUnit = finalUnit == "גרם" ? "ק״ג" : "ליטר";
-                }
-
-                match.Quantity = totalBaseQty;
-                match.Unit = finalUnit == "יחידות" ? "" : finalUnit;
-                if (!string.IsNullOrEmpty(pluralToSave)) match.PluralName = pluralToSave;
-
-                // שימוש בלמידה!
-                match.CustomDisplay = match.Quantity > 1 ? dict.PluralDisplay : dict.SingularDisplay;
-
-                match.UpdateDisplayText();
-                await _database.SaveAbstractShoppingListItemAsync(match);
-                wasMerged = true;
-            }
-        }
-        else
-        {
-            var currentItems = await _database.GetItemsForShoppingListAsync(CurrentShoppingList.Id);
-            var match = currentItems.FirstOrDefault(i =>
-            {
-                if (!itemVariations.Intersect(TextHelpers.GetPossibleSingulars(i.Name)).Any()) return false;
-                string iUnit = string.IsNullOrWhiteSpace(i.Unit) ? "יחידות" : i.Unit;
-                string normalizedIUnit = iUnit == "ק״ג" ? "גרם" : (iUnit == "ליטר" ? "מ״ל" : iUnit);
-                return normalizedSafeUnit == normalizedIUnit;
-            });
-
-            if (match != null)
-            {
-                double existingQty = match.Quantity;
-                string existingUnit = string.IsNullOrWhiteSpace(match.Unit) ? "יחידות" : match.Unit;
-                if (existingUnit == "ק״ג" || existingUnit == "ליטר") existingQty *= 1000;
-
-                double totalBaseQty = existingQty + normalizedAddedQty;
-                string finalUnit = normalizedSafeUnit;
-
-                if ((finalUnit == "גרם" || finalUnit == "מ״ל") && totalBaseQty >= 1000)
-                {
-                    totalBaseQty /= 1000.0;
-                    finalUnit = finalUnit == "גרם" ? "ק״ג" : "ליטר";
-                }
-
-                match.Quantity = totalBaseQty;
-                match.Unit = finalUnit == "יחידות" ? "" : finalUnit;
-                if (!string.IsNullOrEmpty(pluralToSave)) match.PluralName = pluralToSave;
-
-                // שימוש בלמידה!
-                match.CustomDisplay = match.Quantity > 1 ? dict.PluralDisplay : dict.SingularDisplay;
-
-                match.UpdateDisplayText();
-                await _database.SaveShoppingListItemAsync(match);
-
-                if (CurrentShoppingList.IsShared)
-                {
-                    var firestore = new FirestoreService();
-                    var dto = new SharedCloudItemDto
-                    {
-                        DocumentId = match.Name.Replace("/", "_"),
-                        N = match.Name,
-                        Q = match.Quantity,
-                        U = match.Unit,
-                        C = match.Category,
-                        IsBought = match.IsBought,
-                        CD = match.CustomDisplay
-                    };
-                    await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-                }
-                wasMerged = true;
-            }
-        }
-
-        // שלב ג' - יצירת מצרך חדש
-        if (!wasMerged)
-        {
-            double finalQty = normalizedAddedQty;
-            string finalUnit = normalizedSafeUnit;
-
-            if ((finalUnit == "גרם" || finalUnit == "מ״ל") && finalQty >= 1000)
-            {
-                finalQty /= 1000.0;
-                finalUnit = finalUnit == "גרם" ? "ק״ג" : "ליטר";
-            }
-
-            if (finalUnit == "יחידות") finalUnit = "";
-
-            string newCustomDisplay = finalQty > 1 ? dict.PluralDisplay : dict.SingularDisplay;
-            if (string.IsNullOrWhiteSpace(newCustomDisplay) && finalQty > 1) newCustomDisplay = dict.SingularDisplay;
-
-            if (IsEditingTemplateMode)
-            {
-                var newItem = new AbstractShoppingListItem
-                {
-                    ListId = CurrentAbstractTemplate.Id,
-                    Name = itemName,
-                    PluralName = pluralToSave,
-                    Quantity = finalQty,
-                    Unit = finalUnit,
-                    Category = finalCategory,
-                    CustomDisplay = newCustomDisplay
-                };
-                newItem.UpdateDisplayText();
-                await _database.SaveAbstractShoppingListItemAsync(newItem);
-            }
-            else
-            {
-                var newItem = new SavedShoppingListItem
-                {
-                    ListId = CurrentShoppingList.Id,
-                    Name = itemName,
-                    PluralName = pluralToSave,
-                    Quantity = finalQty,
-                    Unit = finalUnit,
-                    Category = finalCategory,
-                    IsBought = false,
-                    CustomDisplay = newCustomDisplay
-                };
-                newItem.UpdateDisplayText();
-                await _database.SaveShoppingListItemAsync(newItem);
-
-                if (CurrentShoppingList != null && CurrentShoppingList.IsShared)
-                {
-                    var authService = IPlatformApplication.Current.Services.GetService<IFirebaseAuthService>();
-                    var firestore = new FirestoreService();
-                    var dto = new SharedCloudItemDto
-                    {
-                        DocumentId = newItem.Name.Replace("/", "_"),
-                        N = newItem.Name,
-                        Q = newItem.Quantity,
-                        U = newItem.Unit,
-                        C = newItem.Category,
-                        IsBought = newItem.IsBought,
-                        LastActionBy = authService?.GetCurrentUserId(),
-                        CD = newItem.CustomDisplay
-                    };
-                    await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-                }
-            }
-        }
-
+        await AddTypedLineAsync(text);
         await GenerateListAsync();
+    }
+
+    /// <summary>Parses a typed line, learns from it, and adds it to the open list or template (merged into the same product when it is already there).</summary>
+    private async Task AddTypedLineAsync(string text)
+    {
+        var lexicon = Lexicon.Current;
+        var line = IngredientParser.Parse(text, lexicon);
+        if (string.IsNullOrWhiteSpace(line.Name)) return;
+
+        if (line.NewUnit is { } word) // an unfamiliar first word: probably a typo of a known unit, otherwise a new unit
+        {
+            var close = lexicon.Suggest(word, Kind.Unit).Take(4).ToList();
+            if (close.Count > 0 && await Prompts.ChooseAsync($"'{word}' לא מוכרת כיחידה. למה התכוונת?", "זו יחידה חדשה", close) is { } guess)
+            {
+                lexicon.Learn($"{word} {line.NameSurface}", $"{guess} {line.NameSurface}", Kind.Alias); // next time it is fixed automatically
+                line = IngredientParser.Parse(text.Replace(word, guess), lexicon);
+            }
+            else lexicon.Learn(word, word, Kind.Unit);
+        }
+
+        var conversion = await ConversionForAsync(line);
+        if (conversion == null) return;
+
+        lexicon.Observe(line);
+        var (quantity, unit) = Units.ToShopping(line.Quantity, line.Unit, conversion.AmountPerCup, lexicon.UnitLemma(conversion.BaseUnit)); // the list has no cups or spoons
+        line = line with { Quantity = quantity, Unit = unit };
+        if (IsEditingTemplateMode) await _actionService.AddToTemplateAsync(CurrentAbstractTemplate.Id, line, conversion.Category);
+        else await PushToCloudAsync(await _actionService.AddAsync(CurrentShoppingList.Id, line, conversion.Category));
+    }
+
+    /// <summary>What the app knows about a product (category, what a cup weighs), or ask for its category once and remember it. Null when the user cancels.</summary>
+    private async Task<Recipe_book.Models.Recipes.IngredientConversion?> ConversionForAsync(Parsed line)
+    {
+        var conversions = await _database.GetIngredientConversionsAsync();
+        var known = conversions.FirstOrDefault(c => Hebrew.Key(c.Keyword) == Hebrew.Key(line.Name) && !string.IsNullOrWhiteSpace(c.Category));
+        if (known != null) return known;
+
+        var categories = AppConstants.ShoppingCategories.Append("כללי").Distinct().ToArray();
+        string chosen = await Application.Current.MainPage.DisplayActionSheet($"לאיזו מחלקה שייך '{line.Name}'?", "ביטול", null, categories);
+        if (string.IsNullOrEmpty(chosen) || chosen == "ביטול") return null;
+
+        var created = new Recipe_book.Models.Recipes.IngredientConversion
+        {
+            Keyword = line.Name, BaseUnit = Units.IsCookingMeasure(line.Unit) ? "מ״ל" : Units.Family(line.Unit), AmountPerCup = 0, Category = chosen,
+        };
+        await _database.AddIngredientConversionAsync(created);
+        return created;
+    }
+
+    private async Task PushToCloudAsync(SavedShoppingListItem item)
+    {
+        if (CurrentShoppingList is not { IsShared: true }) return;
+
+        var authService = IPlatformApplication.Current.Services.GetService<IFirebaseAuthService>();
+        await new FirestoreService().UpdateSharedListItemAsync(CurrentShoppingList.CloudId, new SharedCloudItemDto
+        {
+            DocumentId = item.Name.Replace("/", "_"),
+            N = item.Name,
+            Q = item.Quantity,
+            U = item.Unit,
+            C = item.Category,
+            IsBought = item.IsBought,
+            LastActionBy = authService?.GetCurrentUserId(),
+            CD = item.CustomDisplay,
+        });
     }
 
     [RelayCommand]
@@ -916,124 +691,7 @@ public partial class ShoppingListViewModel : ObservableObject
         string quantityStr = await Application.Current.MainPage.DisplayPromptAsync("כמות", $"כמה {itemName} להוסיף?", "הוסף", "ביטול", keyboard: Keyboard.Numeric);
         if (!double.TryParse(quantityStr, out double addedQty) || addedQty <= 0) return;
 
-        string finalCategory = null;
-        var itemVariations = TextHelpers.GetPossibleSingulars(itemName);
-
-        if (IsEditingTemplateMode)
-        {
-            var templateItems = await _database.GetItemsForAbstractListAsync(CurrentAbstractTemplate.Id);
-            var match = templateItems.FirstOrDefault(i => itemVariations.Intersect(TextHelpers.GetPossibleSingulars(i.Name)).Any() && (string.IsNullOrWhiteSpace(i.Unit) || i.Unit == "יחידות"));
-            if (match != null)
-            {
-                match.Quantity += addedQty;
-                match.UpdateDisplayText();
-                await _database.SaveAbstractShoppingListItemAsync(match);
-                await GenerateListAsync();
-                return;
-            }
-        }
-        else
-        {
-            var currentItems = await _database.GetItemsForShoppingListAsync(CurrentShoppingList.Id);
-            var match = currentItems.FirstOrDefault(i => itemVariations.Intersect(TextHelpers.GetPossibleSingulars(i.Name)).Any() && (string.IsNullOrWhiteSpace(i.Unit) || i.Unit == "יחידות"));
-            if (match != null)
-            {
-                match.Quantity += addedQty;
-                match.UpdateDisplayText();
-                await _database.SaveShoppingListItemAsync(match);
-
-                if (CurrentShoppingList.IsShared)
-                {
-                    var firestore = new FirestoreService();
-                    var dto = new SharedCloudItemDto
-                    {
-                        DocumentId = match.Name.Replace("/", "_"),
-                        N = match.Name,
-                        Q = match.Quantity,
-                        U = match.Unit,
-                        C = match.Category,
-                        IsBought = match.IsBought
-                    };
-                    await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-                }
-
-                await GenerateListAsync();
-                return;
-            }
-        }
-
-        var conversions = await _database.GetIngredientConversionsAsync();
-        var convMatch = conversions.FirstOrDefault(c => itemVariations.Any(p => c.Keyword == p || itemName.Contains(c.Keyword) || p.Contains(c.Keyword)));
-
-        if (convMatch != null && !string.IsNullOrWhiteSpace(convMatch.Category))
-        {
-            finalCategory = convMatch.Category;
-            itemName = convMatch.Keyword;
-        }
-        else
-        {
-            string selectedCategory = await Application.Current.MainPage.DisplayActionSheet($"לאיזו מחלקה שייך '{itemName}'?", "דלג", null, AppConstants.ShoppingCategories);
-            finalCategory = (selectedCategory == "דלג" || string.IsNullOrEmpty(selectedCategory)) ? "כללי" : selectedCategory;
-
-            if (selectedCategory != "דלג" && !string.IsNullOrEmpty(selectedCategory))
-            {
-                var newConversion = new Recipe_book.Models.Recipes.IngredientConversion
-                {
-                    Keyword = itemName,
-                    BaseUnit = "יחידות",
-                    AmountPerCup = 0,
-                    Category = finalCategory
-                };
-
-                await _database.AddIngredientConversionAsync(newConversion);
-            }
-        }
-
-        if (IsEditingTemplateMode)
-        {
-            var newItem = new AbstractShoppingListItem
-            {
-                ListId = CurrentAbstractTemplate.Id,
-                Name = itemName,
-                Quantity = addedQty,
-                Unit = "יחידות",
-                Category = finalCategory
-            };
-            newItem.UpdateDisplayText();
-            await _database.SaveAbstractShoppingListItemAsync(newItem);
-        }
-        else
-        {
-            var newItem = new SavedShoppingListItem
-            {
-                ListId = CurrentShoppingList.Id,
-                Name = itemName,
-                Quantity = addedQty,
-                Unit = "יחידות",
-                Category = finalCategory,
-                IsBought = false
-            };
-            newItem.UpdateDisplayText();
-            await _database.SaveShoppingListItemAsync(newItem);
-
-            if (CurrentShoppingList != null && CurrentShoppingList.IsShared)
-            {
-                var authService = IPlatformApplication.Current.Services.GetService<IFirebaseAuthService>();
-                var firestore = new FirestoreService();
-                var dto = new SharedCloudItemDto
-                {
-                    DocumentId = newItem.Name.Replace("/", "_"),
-                    N = newItem.Name,
-                    Q = newItem.Quantity,
-                    U = newItem.Unit,
-                    C = newItem.Category,
-                    IsBought = newItem.IsBought,
-                    LastActionBy = authService?.GetCurrentUserId()
-                };
-                await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-            }
-        }
-
+        await AddTypedLineAsync($"{addedQty.ToString(System.Globalization.CultureInfo.InvariantCulture)} {itemName}");
         await GenerateListAsync();
     }
 

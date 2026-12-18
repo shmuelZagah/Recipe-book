@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Recipe_book.Helpers;
+using Recipe_book.Ingredients;
 using Recipe_book.Models.Cloud;
 using Recipe_book.Models.Organization;
 using Recipe_book.Models.Recipes;
@@ -86,6 +87,7 @@ public class RecipesDatabase
         await Database.CreateTableAsync<AbstractShoppingList>();
         await Database.CreateTableAsync<AbstractShoppingListItem>();
         await Database.CreateTableAsync<UserDictionary>();
+        await Database.CreateTableAsync<LearnedForm>();
 
         // --- Cloud & Garbage Collection ---
         await Database.CreateTableAsync<PendingCloudDeletion>();
@@ -98,6 +100,8 @@ public class RecipesDatabase
         }
 
         await SeedIngredientsFromJsonAsync();
+        await FixUnitSpellingAsync();
+        await LoadLexiconAsync();
     }
     #endregion
     //--------------
@@ -867,6 +871,25 @@ public class RecipesDatabase
                 System.Diagnostics.Debug.WriteLine($"Error seeding ingredients: {ex.Message}");
             }
         }
+    }
+
+    /// <summary>Installs seeded before the fix stored ml as מ"ל (plain quote), which never matched the app's מ״ל.</summary>
+    private Task<int> FixUnitSpellingAsync() =>
+        Database.ExecuteAsync("UPDATE IngredientConversion SET BaseUnit = ? WHERE BaseUnit = ?", "מ״ל", "מ\"ל");
+
+    /// <summary>Loads the trained lexicon that ships with the app plus everything this user taught it, and saves whatever it learns from now on.</summary>
+    private async Task LoadLexiconAsync()
+    {
+        Lexicon lexicon;
+        try
+        {
+            using var stream = await FileSystem.OpenAppPackageFileAsync("lexicon.json");
+            lexicon = Lexicon.Load(stream);
+        }
+        catch { lexicon = Lexicon.Default(); } // a missing or broken seed file must not stop the app: it starts with the built-in units and learns from there
+        foreach (var learned in await Database.Table<LearnedForm>().ToListAsync()) lexicon.Add(learned.ToForm());
+        lexicon.Learned += form => _ = Database.InsertOrReplaceAsync(LearnedForm.From(form));
+        Lexicon.Current = lexicon;
     }
 
     public async Task<List<IngredientConversion>> GetIngredientConversionsAsync()

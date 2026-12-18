@@ -1,289 +1,170 @@
-﻿using Recipe_book.Helpers;
+using Recipe_book.Helpers;
+using Recipe_book.Ingredients;
 using Recipe_book.Models.Recipes;
 using Recipe_book.Models.Shopping;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Recipe_book.Services.Shopping;
 
+/// <summary>
+/// Compiles the shopping list of the scheduled meals (on top of an optional template) with the same parser and merger as the list screen,
+/// so a line means the same thing whether it was typed or came from a recipe.
+/// </summary>
 public class ShoppingListBuilderService
 {
     private readonly RecipesDatabase _database;
 
-    public ShoppingListBuilderService(RecipesDatabase database)
-    {
-        _database = database;
-    }
+    public ShoppingListBuilderService(RecipesDatabase database) => _database = database;
 
-    /// <summary>
-    /// Harvests ingredients from scheduled meals within a specific range, optionally merging them with a predefined abstract template, and compiles a flat static snapshot list.
-    /// </summary>
     public async Task<List<SavedShoppingListItem>> BuildIngredientsFromScheduleAsync(int listId, DateTime? startDate, DateTime? endDate, int? abstractListId = null)
     {
-        var aggregatedIngredients = new Dictionary<string, (double Quantity, string Category)>();
+        var lex = Lexicon.Current;
+        var items = new List<SavedShoppingListItem>();
+        var catalog = new Catalog(await _database.GetIngredientConversionsAsync(), lex);
 
-        // 1. FIRST: If an abstract template is provided, load its baseline items into the aggregator
-        if (abstractListId.HasValue)
+        // the list has no cups or spoons: they are turned into grams (by what a cup of this ingredient weighs) or millilitres
+        void Add(double quantity, string? unit, string name, string? category)
         {
-            var templateItems = await _database.GetItemsForAbstractListAsync(abstractListId.Value);
-
-            foreach (var templateItem in templateItems)
-            {
-                string cleanName = templateItem.Name?.Trim() ?? "";
-                string cleanUnit = string.IsNullOrWhiteSpace(templateItem.Unit) || templateItem.Unit.Trim() == "יחידות" ? "יחידות" : templateItem.Unit.Trim();
-                string category = string.IsNullOrWhiteSpace(templateItem.Category) ? "כללי" : templateItem.Category;
-
-                string dictionaryKey = $"{cleanName}_{cleanUnit}";
-
-                if (aggregatedIngredients.ContainsKey(dictionaryKey))
-                {
-                    var existing = aggregatedIngredients[dictionaryKey];
-                    aggregatedIngredients[dictionaryKey] = (existing.Quantity + templateItem.Quantity, existing.Category);
-                }
-                else
-                {
-                    aggregatedIngredients.Add(dictionaryKey, (templateItem.Quantity, category));
-                }
-            }
+            var conversion = catalog.Exact(name) ?? catalog.Head(name);
+            var (amount, shoppingUnit) = Units.ToShopping(quantity, lex.UnitLemma(unit), conversion?.AmountPerCup ?? 0, lex.UnitLemma(conversion?.BaseUnit));
+            ShoppingMerger.Add(items, new Parsed(amount, shoppingUnit, name, name, true), lex,
+                () => new SavedShoppingListItem { ListId = listId, Category = string.IsNullOrWhiteSpace(category) ? "כללי" : category });
         }
 
-        // 2. SECOND: If date targets exist, process meals and merge them on top of the abstract baseline
+        if (abstractListId is int templateId)
+            foreach (var item in await _database.GetItemsForAbstractListAsync(templateId)) Add(item.Quantity, item.Unit, item.Name?.Trim() ?? "", item.Category);
+
         if (startDate.HasValue && endDate.HasValue)
         {
-            var mealsInRange = await _database.GetScheduledMealsAsync(startDate.Value, endDate.Value);
-            var conversions = await _database.GetIngredientConversionsAsync();
-            conversions = conversions.OrderByDescending(c => c.Keyword.Length).ToList();
+            var skipped = new HashSet<string>(); // names the user declined to define: ask once, not once per meal
 
-            // We pass the existing aggregatedIngredients dictionary to accumulate on top of it
-            await ProcessAndAggregateIngredientsAsync(mealsInRange, conversions, aggregatedIngredients);
-        }
-
-        // 3. FINAL: Flatten the dictionary into actual DB models
-        var flatList = new List<SavedShoppingListItem>();
-
-        foreach (var item in aggregatedIngredients)
-        {
-            var keyParts = item.Key.Split('_');
-            string name = keyParts[0];
-            string unit = keyParts[1];
-            double finalQuantity = item.Value.Quantity;
-            string category = item.Value.Category;
-
-            // Standardize weight and volume rounding thresholds
-            if (unit == "גרם" || unit == "מ״ל")
+            foreach (var meal in await _database.GetScheduledMealsAsync(startDate.Value, endDate.Value))
             {
-                finalQuantity = Math.Ceiling(finalQuantity / 10.0) * 10.0;
-                if (finalQuantity >= 1000)
+                var recipe = await _database.GetRecipeAsync(meal.RecipeId);
+                if (recipe == null) continue;
+
+                foreach (var ingredient in await _database.GetIngredientsAsync(meal.RecipeId) ?? new())
                 {
-                    finalQuantity /= 1000.0;
-                    unit = unit == "גרם" ? "ק״ג" : "ליטר";
+                    if (string.IsNullOrWhiteSpace(ingredient.Name) || ingredient.Quantity == null) continue;
+                    if (await ResolveAsync(recipe, ingredient, catalog, skipped) is { } line) Add(line.Quantity, line.Unit, line.Name, line.Category);
                 }
             }
-            else
-            {
-                finalQuantity = Math.Ceiling(finalQuantity);
-            }
-
-            flatList.Add(new SavedShoppingListItem
-            {
-                ListId = listId,
-                Name = name,
-                Category = category,
-                Quantity = finalQuantity,
-                Unit = unit,
-                IsBought = false
-            });
         }
 
-        return flatList;
-    }
-    private async Task ProcessAndAggregateIngredientsAsync(
-         List<ScheduledMeal> meals,
-         List<IngredientConversion> conversions,
-         Dictionary<string, (double Quantity, string Category)> aggregatedIngredients) 
-    {
-        foreach (var meal in meals)
-        {
-            var recipe = await _database.GetRecipeAsync(meal.RecipeId);
-            if (recipe == null) continue;
-
-            var recipeIngredients = await _database.GetIngredientsAsync(meal.RecipeId);
-            if (recipeIngredients == null || !recipeIngredients.Any()) continue;
-
-            foreach (var ingredient in recipeIngredients)
-            {
-                if (string.IsNullOrWhiteSpace(ingredient.Name) || ingredient.Quantity == null) continue;
-                await ProcessSingleIngredientAsync(recipe, ingredient, conversions, aggregatedIngredients);
-            }
-        }
+        items.ForEach(item => Round(item, lex));
+        return items;
     }
 
-    private async Task ProcessSingleIngredientAsync(Recipe recipe, Ingredient ingredient, List<IngredientConversion> conversions, Dictionary<string, (double Quantity, string Category)> aggregatedIngredients)
+    private record Line(double Quantity, string Unit, string Name, string Category);
+
+    /// <summary>One recipe ingredient as a list line: its known name and category. Null when the user skips it.</summary>
+    private async Task<Line?> ResolveAsync(Recipe recipe, Ingredient ingredient, Catalog catalog, HashSet<string> skipped)
     {
-        double quantity = ingredient.Quantity.Value;
-        string unit = ingredient.Unit?.Trim() ?? "יחידות";
-        string name = ingredient.Name.Trim();
+        var lex = Lexicon.Current;
+        var name = IngredientParser.Product(lex.Rewrite(ingredient.Name.Trim()).Split(' ', StringSplitOptions.RemoveEmptyEntries), lex).Surface;
+        var unit = lex.UnitLemma(ingredient.Unit);
+        if (skipped.Contains(Hebrew.Key(name))) return null;
 
-        if (unit == "ק״ג") { quantity *= 1000; unit = "גרם"; }
-        else if (unit == "ליטר") { quantity *= 1000; unit = "מ״ל"; }
-
-        var conversion = await FindOrSuggestConversionAsync(recipe, ingredient, name, conversions);
-        name = ingredient.Name.Trim();
-        bool isConvertibleVolume = unit == "כוס" || unit == "כף" || unit == "כפית";
-
+        var conversion = catalog.Exact(name);
+        bool known = conversion != null;
+        conversion ??= catalog.Head(name);
         if (conversion == null)
         {
-            conversion = await LearnNewIngredientAsync(recipe, ingredient, name, unit, isConvertibleVolume, conversions);
-            if (conversion == null) return;
-            name = conversion.Keyword;
+            conversion = await AskAsync(recipe, ingredient, name, unit, catalog);
+            known = conversion != null; // the user just named it
         }
+        if (conversion == null) { skipped.Add(Hebrew.Key(name)); return null; }
 
-        AggregateFinalIngredient(quantity, unit, name, conversion, aggregatedIngredients);
+        // a weight or volume adds up under the ingredient's own name ("בצל סגול" + "בצל"), a count keeps the name it was written with
+        if (known || Units.IsMeasure(unit)) name = conversion.Keyword;
+        var category = string.IsNullOrWhiteSpace(conversion.Category) ? "כללי" : conversion.Category;
+        return new Line(ingredient.Quantity!.Value, unit, name, $"{name} {unit}".Contains("שימורים") ? "שימורים" : category);
     }
 
-    private void AggregateFinalIngredient(double quantity, string unit, string name, IngredientConversion conversion, Dictionary<string, (double Quantity, string Category)> aggregatedIngredients)
+    /// <summary>The name is not a known ingredient: offer the close ones, or define it.</summary>
+    private async Task<IngredientConversion?> AskAsync(Recipe recipe, Ingredient ingredient, string name, string unit, Catalog catalog)
     {
-        string finalUnit = unit;
-        string aggregatedKeyName = name;
-        string itemCategory = "כללי";
-
-        if (conversion != null)
+        var close = Lexicon.Current.Suggest(name, Kind.Product).Select(catalog.Exact).OfType<IngredientConversion>().Select(c => c.Keyword).Distinct().Take(4).ToList();
+        if (close.Count > 0 && await Prompts.ChooseAsync($"במתכון '{recipe.Title}' כתבת '{name}'. למה התכוונת?", "מצרך חדש", close) is { } chosen)
         {
-            itemCategory = string.IsNullOrWhiteSpace(conversion.Category) ? "כללי" : conversion.Category;
-            if (name.Contains("שימורים") || unit.Contains("שימורים")) itemCategory = "שימורים";
-
-            bool isVolumeOrWeight = unit == "כוס" || unit == "כף" || unit == "כפית" || unit == "גרם" || unit == "מ״ל";
-            var possibleSingulars = TextHelpers.GetPossibleSingulars(name);
-            bool isPluralOfKeyword = possibleSingulars.Contains(conversion.Keyword);
-
-            if (isVolumeOrWeight || isPluralOfKeyword || name == conversion.Keyword)
-            {
-                aggregatedKeyName = conversion.Keyword;
-            }
-
-            if (isVolumeOrWeight)
-            {
-                if ((unit == "כוס" || unit == "כף" || unit == "כפית") && conversion.AmountPerCup > 0)
-                {
-                    if (unit == "כוס") quantity *= conversion.AmountPerCup;
-                    else if (unit == "כף") quantity *= (conversion.AmountPerCup / 16.0);
-                    else if (unit == "כפית") quantity *= (conversion.AmountPerCup / 48.0);
-
-                    finalUnit = conversion.BaseUnit;
-                }
-                else if (unit == "גרם" || unit == "מ״ל")
-                {
-                    finalUnit = unit;
-                }
-            }
+            await RenameAsync(ingredient, chosen);
+            return catalog.Exact(chosen);
         }
 
-        string dictionaryKey = $"{aggregatedKeyName}_{finalUnit}";
+        var finalName = await Prompts.AskAsync("מצרך חדש", $"במתכון '{recipe.Title}' כתבת '{name}'. איך תרצה לקרוא לזה במערכת?", name);
+        if (string.IsNullOrWhiteSpace(finalName)) return null;
+        if (finalName != name) await RenameAsync(ingredient, finalName);
 
-        if (aggregatedIngredients.ContainsKey(dictionaryKey))
+        var category = await Prompts.ChooseAsync($"לאיזו מחלקה שייך '{finalName}'?", "דלג", AppConstants.ShoppingCategories);
+        if (category == null) return null;
+
+        double gramsPerCup = 0;
+        if (Units.IsCookingMeasure(unit)) double.TryParse(await Prompts.AskAsync("משקל המצרך", $"כמה גרם שוקלת כוס אחת של '{finalName}'?", numeric: true), out gramsPerCup);
+
+        var conversion = new IngredientConversion
         {
-            var existing = aggregatedIngredients[dictionaryKey];
-            aggregatedIngredients[dictionaryKey] = (existing.Quantity + quantity, existing.Category);
-        }
-        else
-        {
-            aggregatedIngredients.Add(dictionaryKey, (quantity, itemCategory));
-        }
-    }
-
-    private async Task<IngredientConversion> FindOrSuggestConversionAsync(Recipe recipe, Ingredient ingredient, string originalName, List<IngredientConversion> conversions)
-    {
-        var possibleNames = TextHelpers.GetPossibleSingulars(originalName);
-        var conversion = conversions.FirstOrDefault(c => possibleNames.Any(p => c.Keyword == p || originalName.Contains(c.Keyword) || p.Contains(c.Keyword)));
-
-        if (conversion == null)
-        {
-            int maxAllowedDistance = originalName.Length <= 4 ? 1 : 2;
-            var suggestions = conversions
-                .Where(c => possibleNames.Any(p => c.Keyword.Contains(p) || p.Contains(c.Keyword) || TextHelpers.ComputeLevenshteinDistance(p, c.Keyword) <= maxAllowedDistance))
-                .OrderBy(c => TextHelpers.ComputeLevenshteinDistance(originalName, c.Keyword))
-                .Select(c => c.Keyword).Distinct().Take(4).ToList();
-
-            if (suggestions.Any())
-            {
-                suggestions.Add("משהו אחר (צור חדש)");
-                string selectedOption = await Application.Current.MainPage.DisplayActionSheet($"במתכון '{recipe.Title}' כתבת '{originalName}'. למה התכוונת?", "דלג", null, suggestions.ToArray());
-
-                if (selectedOption != "דלג" && !string.IsNullOrEmpty(selectedOption) && selectedOption != "משהו אחר (צור חדש)")
-                {
-                    conversion = conversions.First(c => c.Keyword == selectedOption);
-                    await ApplyCorrectionAsync(ingredient, originalName, selectedOption);
-                }
-            }
-        }
+            Keyword = finalName,
+            BaseUnit = gramsPerCup > 0 ? "גרם" : unit is "גרם" or "מ״ל" ? unit : Units.None,
+            AmountPerCup = gramsPerCup,
+            Category = category,
+        };
+        await _database.AddIngredientConversionAsync(conversion);
+        catalog.Add(conversion);
+        Lexicon.Current.Learn(finalName, finalName, Kind.Product);
         return conversion;
     }
 
-    private async Task ApplyCorrectionAsync(Ingredient currentIngredient, string oldName, string newName)
+    /// <summary>Renames the ingredient here or in every recipe, and remembers the spelling so the same typo is fixed on the way in next time.</summary>
+    private async Task RenameAsync(Ingredient current, string newName)
     {
-        string choice = await Application.Current.MainPage.DisplayActionSheet($"לשנות את '{oldName}' ל-'{newName}' רק כאן או בכל המתכונים?", "רק במתכון הזה", null, "בכל המתכונים שלי");
+        var oldName = current.Name.Trim();
+        Lexicon.Current.Learn(oldName, newName, Kind.Alias);
 
-        if (choice == "בכל המתכונים שלי")
+        bool everywhere = await Prompts.ChooseAsync($"לשנות את '{oldName}' ל-'{newName}' רק כאן או בכל המתכונים?", "רק במתכון הזה", new[] { "בכל המתכונים שלי" }) != null;
+        IEnumerable<Ingredient> targets = everywhere ? await _database.GetIngredientsByNameAsync(oldName) : new[] { current };
+        foreach (var ingredient in targets)
         {
-            var allIngredients = await _database.GetIngredientsByNameAsync(oldName);
-            foreach (var ing in allIngredients)
-            {
-                ing.Name = newName;
-                await _database.SaveIngredientAsync(ing);
-            }
-            currentIngredient.Name = newName;
+            ingredient.Name = newName;
+            await _database.SaveIngredientAsync(ingredient);
         }
-        else
-        {
-            currentIngredient.Name = newName;
-            await _database.SaveIngredientAsync(currentIngredient);
-        }
+        current.Name = newName;
     }
 
-    private async Task<IngredientConversion> LearnNewIngredientAsync(Recipe recipe, Ingredient ingredient, string currentName, string unit, bool isConvertibleVolume, List<IngredientConversion> conversions)
+    /// <summary>Shopping amounts are whole: weights and volumes go up to the next 10, counts to the next whole number.</summary>
+    private static void Round(SavedShoppingListItem item, Lexicon lex)
     {
-        string finalName = await Application.Current.MainPage.DisplayPromptAsync("מצרך חדש", $"במתכון '{recipe.Title}' כתבת '{currentName}'. איך תרצה לקרוא לזה במערכת?", initialValue: currentName);
-        if (string.IsNullOrWhiteSpace(finalName)) return null;
+        var (amount, family) = Units.ToBase(item.Quantity, lex.UnitLemma(item.Unit));
+        amount = family is "גרם" or "מ״ל" ? Math.Ceiling(amount / 10) * 10 : Math.Ceiling(amount);
+        (item.Quantity, var unit) = Units.Humanize(amount, family);
+        item.Unit = unit == Units.None ? "" : unit;
+        item.UpdateDisplayText();
+    }
 
-        if (finalName != currentName)
+    /// <summary>The known ingredients, found by any spelling of their name (plural, singular, learned corrections).</summary>
+    private sealed class Catalog
+    {
+        private readonly Dictionary<string, IngredientConversion> _byKey = new();
+        private readonly Lexicon _lex;
+
+        public Catalog(IEnumerable<IngredientConversion> conversions, Lexicon lex)
         {
-            await ApplyCorrectionAsync(ingredient, currentName, finalName);
+            _lex = lex;
+            foreach (var conversion in conversions) Add(conversion);
         }
 
-        string selectedCategory = await Application.Current.MainPage.DisplayActionSheet($"לאיזו מחלקה שייך '{finalName}'?", "דלג", null, Helpers.AppConstants.ShoppingCategories);
-        if (selectedCategory == "דלג" || string.IsNullOrEmpty(selectedCategory)) return null;
-
-        double gramsPerCup = 0;
-        bool skippedVolume = false;
-
-        if (isConvertibleVolume)
+        public void Add(IngredientConversion conversion)
         {
-            string result = await Application.Current.MainPage.DisplayPromptAsync("משקל המצרך", $"כמה גרם שוקלת כוס אחת של '{finalName}'?", "שמור ולמד", "דלג", keyboard: Keyboard.Numeric);
-            if (string.IsNullOrWhiteSpace(result)) skippedVolume = true;
-            else
-            {
-                double.TryParse(result, out gramsPerCup);
-                if (gramsPerCup <= 0) skippedVolume = true;
-            }
+            foreach (var key in _lex.Keys(conversion.Keyword)) _byKey.TryAdd(key, conversion);
         }
 
-        string savedBaseUnit = "יחידות";
-        if (isConvertibleVolume && !skippedVolume) savedBaseUnit = "גרם";
-        else if (unit == "גרם" || unit == "מ״ל") savedBaseUnit = unit;
+        public IngredientConversion? Exact(string name) =>
+            _lex.Keys(name).Select(key => _byKey.GetValueOrDefault(key)).FirstOrDefault(c => c != null);
 
-        var newConversion = new IngredientConversion
+        /// <summary>The ingredient a longer name starts with: "בצל סגול" -> "בצל" (but never "חלבון ביצה" -> "ביצה").</summary>
+        public IngredientConversion? Head(string name)
         {
-            Keyword = finalName,
-            BaseUnit = savedBaseUnit,
-            AmountPerCup = gramsPerCup,
-            Category = selectedCategory
-        };
-
-        await _database.AddIngredientConversionAsync(newConversion);
-        conversions.Add(newConversion);
-
-        return newConversion;
+            var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return Enumerable.Range(1, Math.Max(words.Length - 1, 0)).Reverse()
+                             .Select(count => Exact(string.Join(' ', words.Take(count)))).FirstOrDefault(c => c != null);
+        }
     }
 }

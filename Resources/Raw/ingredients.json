@@ -379,67 +379,67 @@
   },
   {
     "Keyword": "שמן זית",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן קנולה",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן חמניות",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן תירס",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן שומשום",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן אגוזים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "שמן",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "שומנים ושמנים"
   },
   {
     "Keyword": "חלב סויה",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "חלב שקדים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "חלב שיבולת שועל",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "חלב קוקוס",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
@@ -451,49 +451,49 @@
   },
   {
     "Keyword": "חלב",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "שמנת מתוקה",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "שמנת להקצפה",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "שמנת לבישול",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "שמנת צמחית",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "קרם קוקוס",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "יוגורט",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
   {
     "Keyword": "ריוויון",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "מוצרי חלב, ביצים ותחליפים"
   },
@@ -1033,121 +1033,121 @@
   },
   {
     "Keyword": "מים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "מיץ תפוזים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "מיץ לימון",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "מיץ תפוחים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "מיץ",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "יין אדום",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "יין לבן",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "יין",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "משקאות ומיצים"
   },
   {
     "Keyword": "ציר עוף",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "ציר בקר",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "ציר ירקות",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "ציר",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "חומץ תפוחים",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "חומץ בלסמי",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "חומץ בן יין",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "חומץ",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "רוטב סויה",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "רוטב צ'ילי",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "רוטב טריאקי",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "רוטב ברביקיו",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
@@ -1159,25 +1159,25 @@
   },
   {
     "Keyword": "רוטב עגבניות",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "קטשופ",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "מיונז",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },
   {
     "Keyword": "חרדל",
-    "BaseUnit": "מ\"ל",
+    "BaseUnit": "מ״ל",
     "AmountPerCup": 240,
     "Category": "רוטבים ומרינדות"
   },

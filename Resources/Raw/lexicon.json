@@ -1,0 +1,3380 @@
+[
+  {
+    "Surface": "כד",
+    "Lemma": "כד",
+    "Kind": "Unit",
+    "Plural": false
+  },
+  {
+    "Surface": "כדים",
+    "Lemma": "כד",
+    "Kind": "Unit",
+    "Plural": true
+  },
+  {
+    "Surface": "מקל",
+    "Lemma": "מקל",
+    "Kind": "Unit",
+    "Plural": false
+  },
+  {
+    "Surface": "מקלות",
+    "Lemma": "מקל",
+    "Kind": "Unit",
+    "Plural": true
+  },
+  {
+    "Surface": "אבוקדו",
+    "Lemma": "אבוקדו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבטיח",
+    "Lemma": "אבטיח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבטיחים",
+    "Lemma": "אבטיח",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אבקת אפייה",
+    "Lemma": "אבקת אפייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת בצל",
+    "Lemma": "אבקת בצל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת מרק",
+    "Lemma": "אבקת מרק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת מרק ירקות",
+    "Lemma": "אבקת מרק ירקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת מרק עוף",
+    "Lemma": "אבקת מרק עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת סוכר",
+    "Lemma": "אבקת סוכר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת פודינג",
+    "Lemma": "אבקת פודינג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת קארי",
+    "Lemma": "אבקת קארי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת קפה שחור",
+    "Lemma": "אבקת קפה שחור",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת שום",
+    "Lemma": "אבקת שום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אבקת שוקולית",
+    "Lemma": "אבקת שוקולית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגבה",
+    "Lemma": "אגבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוז",
+    "Lemma": "אגוז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזים",
+    "Lemma": "אגוז",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אגוז מוסקט",
+    "Lemma": "אגוז מוסקט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי ברזיל",
+    "Lemma": "אגוזי ברזיל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי לוז קצוצים",
+    "Lemma": "אגוזי לוז קצוצים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי לוז שלמים",
+    "Lemma": "אגוזי לוז שלמים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי מלך",
+    "Lemma": "אגוזי מלך",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי מלך קצוצים",
+    "Lemma": "אגוזי מלך קצוצים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי מלך שלמים",
+    "Lemma": "אגוזי מלך שלמים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי מקדמיה",
+    "Lemma": "אגוזי מקדמיה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי פקאן",
+    "Lemma": "אגוזי פקאן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי פקאן קצוצים",
+    "Lemma": "אגוזי פקאן קצוצים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגוזי פקאן שלמים",
+    "Lemma": "אגוזי פקאן שלמים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אגסים",
+    "Lemma": "אגס",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אגס",
+    "Lemma": "אגס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אוכמניות",
+    "Lemma": "אוכמניות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורגנו",
+    "Lemma": "אורגנו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורגנו יבש",
+    "Lemma": "אורגנו יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז",
+    "Lemma": "אורז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז בסמטי",
+    "Lemma": "אורז בסמטי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז יסמין",
+    "Lemma": "אורז יסמין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז לסושי",
+    "Lemma": "אורז לסושי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז מלא",
+    "Lemma": "אורז מלא",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז עגול",
+    "Lemma": "אורז עגול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אורז פרסי",
+    "Lemma": "אורז פרסי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אטריות אורז",
+    "Lemma": "אטריות אורז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אטריות ביצים",
+    "Lemma": "אטריות ביצים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אטריות דקות",
+    "Lemma": "אטריות דקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אמנון",
+    "Lemma": "אמנון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אמנונים",
+    "Lemma": "אמנון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אנטריקוט",
+    "Lemma": "אנטריקוט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אנטריקוטים",
+    "Lemma": "אנטריקוט",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אננס",
+    "Lemma": "אננס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אננסים",
+    "Lemma": "אננס",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אספרגוס",
+    "Lemma": "אספרגוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אפונה",
+    "Lemma": "אפונה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אפונה יבשה",
+    "Lemma": "אפונה יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אפרסמון",
+    "Lemma": "אפרסמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אפרסמונים",
+    "Lemma": "אפרסמון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אפרסק",
+    "Lemma": "אפרסק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אפרסקים",
+    "Lemma": "אפרסק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "ארטישוק",
+    "Lemma": "ארטישוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ארטישוקים",
+    "Lemma": "ארטישוק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "אשכולית",
+    "Lemma": "אשכולית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "אשכוליות",
+    "Lemma": "אשכולית",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בגטים",
+    "Lemma": "בגט",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בגט",
+    "Lemma": "בגט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בהרט",
+    "Lemma": "בהרט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בוטנים",
+    "Lemma": "בוטנים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בורגול",
+    "Lemma": "בורגול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בורגול גס",
+    "Lemma": "בורגול גס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בורגול דק",
+    "Lemma": "בורגול דק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בזיליקום",
+    "Lemma": "בזיליקום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בזיליקום יבש",
+    "Lemma": "בזיליקום יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בטטות",
+    "Lemma": "בטטה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בטטה",
+    "Lemma": "בטטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בייגלה",
+    "Lemma": "בייגלה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בייקון",
+    "Lemma": "בייקון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ביסקוויט",
+    "Lemma": "ביסקוויט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ביסקוויטים",
+    "Lemma": "ביסקוויט",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "ביצה",
+    "Lemma": "ביצה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ביצים",
+    "Lemma": "ביצה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בירה",
+    "Lemma": "בירה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בננות",
+    "Lemma": "בננה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בננה",
+    "Lemma": "בננה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצלים",
+    "Lemma": "בצל",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בצל",
+    "Lemma": "בצל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצל יבש",
+    "Lemma": "בצל יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצל ירוק",
+    "Lemma": "בצל ירוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצלים ירוקים",
+    "Lemma": "בצל ירוק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בצל לבן",
+    "Lemma": "בצל לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצלים לבנים",
+    "Lemma": "בצל לבן",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בצלים סגולים",
+    "Lemma": "בצל סגול",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בצל סגול",
+    "Lemma": "בצל סגול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצלצל",
+    "Lemma": "בצלצל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצלצלים",
+    "Lemma": "בצלצל",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "בצק",
+    "Lemma": "בצק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצק עלים",
+    "Lemma": "בצק עלים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצק פילו",
+    "Lemma": "בצק פילו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בצק פריך",
+    "Lemma": "בצק פריך",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בקלה",
+    "Lemma": "בקלה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ברוקולי",
+    "Lemma": "ברוקולי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ברנדי",
+    "Lemma": "ברנדי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ברנפלקס",
+    "Lemma": "ברנפלקס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בשר",
+    "Lemma": "בשר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בשר בקר",
+    "Lemma": "בשר בקר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בשר טחון",
+    "Lemma": "בשר טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בשר כבש",
+    "Lemma": "בשר כבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ג'ינג'ר",
+    "Lemma": "ג'ינג'ר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ג'ינג'ר טחון",
+    "Lemma": "ג'ינג'ר טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ג'לטין",
+    "Lemma": "ג'לטין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינה",
+    "Lemma": "גבינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינה בולגרית",
+    "Lemma": "גבינה בולגרית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינה לבנה",
+    "Lemma": "גבינה לבנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינה צהובה",
+    "Lemma": "גבינה צהובה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת מסקרפונה",
+    "Lemma": "גבינת מסקרפונה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת עיזים",
+    "Lemma": "גבינת עיזים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת פטה",
+    "Lemma": "גבינת פטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת פרמזן",
+    "Lemma": "גבינת פרמזן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת קוטג",
+    "Lemma": "גבינת קוטג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת ריקוטה",
+    "Lemma": "גבינת ריקוטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גבינת שמנת",
+    "Lemma": "גבינת שמנת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גזרים",
+    "Lemma": "גזר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "גזר",
+    "Lemma": "גזר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גלידה",
+    "Lemma": "גלידה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גמבה",
+    "Lemma": "גמבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גמבות",
+    "Lemma": "גמבה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "גרגירי חומוס",
+    "Lemma": "גרגירי חומוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גרון עוף",
+    "Lemma": "גרון עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גרונות עוף",
+    "Lemma": "גרון עוף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "גריסי פנינה",
+    "Lemma": "גריסי פנינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גריסים",
+    "Lemma": "גריסים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גרנולה",
+    "Lemma": "גרנולה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גרעיני דלעת",
+    "Lemma": "גרעיני דלעת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "גרעיני חמניה",
+    "Lemma": "גרעיני חמניה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דבש",
+    "Lemma": "דבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דגים",
+    "Lemma": "דג",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "דג",
+    "Lemma": "דג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דובדבן",
+    "Lemma": "דובדבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דובדבנים",
+    "Lemma": "דובדבן",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "דלעת",
+    "Lemma": "דלעת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דלעות",
+    "Lemma": "דלעת",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "הודו",
+    "Lemma": "הודו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "הל טחון",
+    "Lemma": "הל טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "המבורגרים",
+    "Lemma": "המבורגר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "המבורגר",
+    "Lemma": "המבורגר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "וודקה",
+    "Lemma": "וודקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ויסקי",
+    "Lemma": "ויסקי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "וניל",
+    "Lemma": "וניל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זית",
+    "Lemma": "זית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זיתים",
+    "Lemma": "זית",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "זית ירוק",
+    "Lemma": "זית ירוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זיתים ירוקים",
+    "Lemma": "זית ירוק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "זית שחור",
+    "Lemma": "זית שחור",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זיתים שחורים",
+    "Lemma": "זית שחור",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "זנגביל טחון",
+    "Lemma": "זנגביל טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זעפרן",
+    "Lemma": "זעפרן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זעתר",
+    "Lemma": "זעתר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זרעי חרדל",
+    "Lemma": "זרעי חרדל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זרעי כוסברה",
+    "Lemma": "זרעי כוסברה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זרעי פשתן",
+    "Lemma": "זרעי פשתן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זרעי צ'יה",
+    "Lemma": "זרעי צ'יה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "זרעי שומר",
+    "Lemma": "זרעי שומר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חוואיג",
+    "Lemma": "חוואיג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומוס",
+    "Lemma": "חומוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומוס גרגירים",
+    "Lemma": "חומוס גרגירים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומץ",
+    "Lemma": "חומץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומץ בלסמי",
+    "Lemma": "חומץ בלסמי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומץ בן יין",
+    "Lemma": "חומץ בן יין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חומץ תפוחים",
+    "Lemma": "חומץ תפוחים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חזה עוף",
+    "Lemma": "חזה עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חזות עוף",
+    "Lemma": "חזה עוף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חיטה",
+    "Lemma": "חיטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חילבה",
+    "Lemma": "חילבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב",
+    "Lemma": "חלב",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב מרוכז",
+    "Lemma": "חלב מרוכז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב סויה",
+    "Lemma": "חלב סויה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב קוקוס",
+    "Lemma": "חלב קוקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב שיבולת שועל",
+    "Lemma": "חלב שיבולת שועל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלב שקדים",
+    "Lemma": "חלב שקדים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלבון",
+    "Lemma": "חלבון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלבונים",
+    "Lemma": "חלבון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חלה",
+    "Lemma": "חלה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלות",
+    "Lemma": "חלה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חלומי",
+    "Lemma": "חלומי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלמון",
+    "Lemma": "חלמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חלמונים",
+    "Lemma": "חלמון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חמאה",
+    "Lemma": "חמאה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חמאת אגוזי לוז",
+    "Lemma": "חמאת אגוזי לוז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חמאת בוטנים",
+    "Lemma": "חמאת בוטנים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חמאת שקדים",
+    "Lemma": "חמאת שקדים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חמוציות",
+    "Lemma": "חמוציות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חסה",
+    "Lemma": "חסה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חסות",
+    "Lemma": "חסה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חצילים",
+    "Lemma": "חציל",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חציל",
+    "Lemma": "חציל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "חרדל",
+    "Lemma": "חרדל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טבלת שוקולד",
+    "Lemma": "טבלת שוקולד",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טונה",
+    "Lemma": "טונה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טורטיות",
+    "Lemma": "טורטייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "טורטייה",
+    "Lemma": "טורטייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טורטליני",
+    "Lemma": "טורטליני",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טחינה",
+    "Lemma": "טחינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טחינה גולמית",
+    "Lemma": "טחינה גולמית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טימין",
+    "Lemma": "טימין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טימין יבש",
+    "Lemma": "טימין יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טפיוקה",
+    "Lemma": "טפיוקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "טרגון יבש",
+    "Lemma": "טרגון יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "יוגורט",
+    "Lemma": "יוגורט",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "יין",
+    "Lemma": "יין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "יין אדום",
+    "Lemma": "יין אדום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "יין לבן",
+    "Lemma": "יין לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כבד עוף",
+    "Lemma": "כבד עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כוכב אניס",
+    "Lemma": "כוכב אניס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כוסברה",
+    "Lemma": "כוסברה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כוסברה יבשה",
+    "Lemma": "כוסברה יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כוסמת",
+    "Lemma": "כוסמת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כורכום",
+    "Lemma": "כורכום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כמון",
+    "Lemma": "כמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כנף עוף",
+    "Lemma": "כנף עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כנפי עוף",
+    "Lemma": "כנף עוף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "כרוב",
+    "Lemma": "כרוב",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כרובים",
+    "Lemma": "כרוב",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "כרוב כבוש",
+    "Lemma": "כרוב כבוש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כרוב לבן",
+    "Lemma": "כרוב לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כרובים לבנים",
+    "Lemma": "כרוב לבן",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "כרוב סגול",
+    "Lemma": "כרוב סגול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "כרובים סגולים",
+    "Lemma": "כרוב סגול",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "כרוביות",
+    "Lemma": "כרובית",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "כרובית",
+    "Lemma": "כרובית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לאבנה",
+    "Lemma": "לאבנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לביבה",
+    "Lemma": "לביבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לביבות",
+    "Lemma": "לביבה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "לזניה",
+    "Lemma": "לזניה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לחם",
+    "Lemma": "לחם",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לחמנייה",
+    "Lemma": "לחמנייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לחמניות",
+    "Lemma": "לחמנייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "ליים",
+    "Lemma": "ליים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ליימים",
+    "Lemma": "ליים",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "לימונים",
+    "Lemma": "לימון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "לימון",
+    "Lemma": "לימון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לפת",
+    "Lemma": "לפת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לפתות",
+    "Lemma": "לפת",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מולסה",
+    "Lemma": "מולסה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מוצרלה",
+    "Lemma": "מוצרלה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מי סודה",
+    "Lemma": "מי סודה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיונז",
+    "Lemma": "מיונז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מייפל",
+    "Lemma": "מייפל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מים",
+    "Lemma": "מים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מים מינרליים",
+    "Lemma": "מים מינרליים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ",
+    "Lemma": "מיץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ אשכוליות",
+    "Lemma": "מיץ אשכוליות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ לימון",
+    "Lemma": "מיץ לימון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ ענבים",
+    "Lemma": "מיץ ענבים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ רימונים",
+    "Lemma": "מיץ רימונים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ תפוזים",
+    "Lemma": "מיץ תפוזים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מיץ תפוחים",
+    "Lemma": "מיץ תפוחים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלון",
+    "Lemma": "מלון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלונים",
+    "Lemma": "מלון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מלח",
+    "Lemma": "מלח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלח גס",
+    "Lemma": "מלח גס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלח דק",
+    "Lemma": "מלח דק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלפפונים",
+    "Lemma": "מלפפון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מלפפון",
+    "Lemma": "מלפפון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלפפון חמוץ",
+    "Lemma": "מלפפון חמוץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מלפפונים חמוצים",
+    "Lemma": "מלפפון חמוץ",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "ממרח חלבה",
+    "Lemma": "ממרח חלבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ממרח לוטוס",
+    "Lemma": "ממרח לוטוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ממרח שוקולד",
+    "Lemma": "ממרח שוקולד",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ממרח תמרים",
+    "Lemma": "ממרח תמרים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מנגו",
+    "Lemma": "מנגו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מנדרינה",
+    "Lemma": "מנדרינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מנדרינות",
+    "Lemma": "מנדרינה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מעדן",
+    "Lemma": "מעדן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מעדנים",
+    "Lemma": "מעדן",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מרגרינה",
+    "Lemma": "מרגרינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מרווה",
+    "Lemma": "מרווה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מרווה יבשה",
+    "Lemma": "מרווה יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "משמש",
+    "Lemma": "משמש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "משמשים",
+    "Lemma": "משמש",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "משמשים מיובשים",
+    "Lemma": "משמשים מיובשים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נבטים",
+    "Lemma": "נבטים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נודלס",
+    "Lemma": "נודלס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ניוקי",
+    "Lemma": "ניוקי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נענע",
+    "Lemma": "נענע",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נענע יבשה",
+    "Lemma": "נענע יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נקטרינה",
+    "Lemma": "נקטרינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נקטרינות",
+    "Lemma": "נקטרינה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "נקניק",
+    "Lemma": "נקניק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נקניקים",
+    "Lemma": "נקניק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "נקניקיות",
+    "Lemma": "נקניקייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "נקניקייה",
+    "Lemma": "נקניקייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נתח בקר",
+    "Lemma": "נתח בקר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נתחי בקר",
+    "Lemma": "נתח בקר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "נתח עוף",
+    "Lemma": "נתח עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נתחי עוף",
+    "Lemma": "נתח עוף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "סודה",
+    "Lemma": "סודה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סודה לשתייה",
+    "Lemma": "סודה לשתייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר",
+    "Lemma": "סוכר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר דמררה",
+    "Lemma": "סוכר דמררה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר וניל",
+    "Lemma": "סוכר וניל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר חום",
+    "Lemma": "סוכר חום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר חום בהיר",
+    "Lemma": "סוכר חום בהיר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר חום דחוס",
+    "Lemma": "סוכר חום דחוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר חום דחוס קל",
+    "Lemma": "סוכר חום דחוס קל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר חום כהה",
+    "Lemma": "סוכר חום כהה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר לבן",
+    "Lemma": "סוכר לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר ענבים",
+    "Lemma": "סוכר ענבים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר קוקוס",
+    "Lemma": "סוכר קוקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סוכר קנים",
+    "Lemma": "סוכר קנים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סולת",
+    "Lemma": "סולת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סומאק",
+    "Lemma": "סומאק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סטיביה",
+    "Lemma": "סטיביה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סטייק",
+    "Lemma": "סטייק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סטייקים",
+    "Lemma": "סטייק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "סילאן",
+    "Lemma": "סילאן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סילאן טבעי",
+    "Lemma": "סילאן טבעי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סירופ תירס",
+    "Lemma": "סירופ תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סלמון",
+    "Lemma": "סלמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סלמי",
+    "Lemma": "סלמי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סלק",
+    "Lemma": "סלק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סלקים",
+    "Lemma": "סלק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "סלרי",
+    "Lemma": "סלרי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ספגטי",
+    "Lemma": "ספגטי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סרדין",
+    "Lemma": "סרדין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סרדינים",
+    "Lemma": "סרדין",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עגבניות",
+    "Lemma": "עגבנייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עגבנייה",
+    "Lemma": "עגבנייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עגבנייה מיובשת",
+    "Lemma": "עגבנייה מיובשת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עגבניות מיובשות",
+    "Lemma": "עגבנייה מיובשת",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עגבניות שרי",
+    "Lemma": "עגבנייה שרי",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עגבנייה שרי",
+    "Lemma": "עגבנייה שרי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עדשים",
+    "Lemma": "עדשים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עדשים ירוקות",
+    "Lemma": "עדשים ירוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עדשים כתומות",
+    "Lemma": "עדשים כתומות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עדשים שחורות",
+    "Lemma": "עדשים שחורות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עדשים של שוקולד",
+    "Lemma": "עדשים של שוקולד",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עוגה",
+    "Lemma": "עוגה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עוגות",
+    "Lemma": "עוגה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עוגיות",
+    "Lemma": "עוגייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "עוגייה",
+    "Lemma": "עוגייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עוף",
+    "Lemma": "עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עירית",
+    "Lemma": "עירית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "עלי דפנה",
+    "Lemma": "עלי דפנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ענבים",
+    "Lemma": "ענבים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פול",
+    "Lemma": "פול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פול יבש",
+    "Lemma": "פול יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פטרוזיליה",
+    "Lemma": "פטרוזיליה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פטרוזיליה יבשה",
+    "Lemma": "פטרוזיליה יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פטריות שמפיניון",
+    "Lemma": "פטריות שמפיניון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פטריות",
+    "Lemma": "פטרייה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פטרייה",
+    "Lemma": "פטרייה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פילה סלמון",
+    "Lemma": "פילה סלמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פיסטוק",
+    "Lemma": "פיסטוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פיסטוק טחון",
+    "Lemma": "פיסטוק טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פיסטוק קלוף",
+    "Lemma": "פיסטוק קלוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פירורי לחם",
+    "Lemma": "פירורי לחם",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פירורי לחם מוזהבים",
+    "Lemma": "פירורי לחם מוזהבים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פירות יער קפואים",
+    "Lemma": "פירות יער קפואים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פיתות",
+    "Lemma": "פיתה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פיתה",
+    "Lemma": "פיתה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים",
+    "Lemma": "פלפל",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל",
+    "Lemma": "פלפל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל אדום",
+    "Lemma": "פלפל אדום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים אדומים",
+    "Lemma": "פלפל אדום",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל אנגלי",
+    "Lemma": "פלפל אנגלי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים חריפים",
+    "Lemma": "פלפל חריף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל חריף",
+    "Lemma": "פלפל חריף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל ירוק",
+    "Lemma": "פלפל ירוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים ירוקים",
+    "Lemma": "פלפל ירוק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל לבן",
+    "Lemma": "פלפל לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל צהוב",
+    "Lemma": "פלפל צהוב",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים צהובים",
+    "Lemma": "פלפל צהוב",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל קאיין",
+    "Lemma": "פלפל קאיין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל קלוי",
+    "Lemma": "פלפל קלוי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפלים קלויים",
+    "Lemma": "פלפל קלוי",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פלפל שחור",
+    "Lemma": "פלפל שחור",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל שחור גרוס",
+    "Lemma": "פלפל שחור גרוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פלפל שחור טחון",
+    "Lemma": "פלפל שחור טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פנקו",
+    "Lemma": "פנקו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פנקייק",
+    "Lemma": "פנקייק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פנקייקים",
+    "Lemma": "פנקייק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פסטה",
+    "Lemma": "פסטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פסטה יבשה",
+    "Lemma": "פסטה יבשה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פסטה פנה",
+    "Lemma": "פסטה פנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פסטרמה",
+    "Lemma": "פסטרמה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פפריקה",
+    "Lemma": "פפריקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פפריקה חריפה",
+    "Lemma": "פפריקה חריפה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פפריקה מעושנת",
+    "Lemma": "פפריקה מעושנת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פפריקה מתוקה",
+    "Lemma": "פפריקה מתוקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פצפוצי אורז",
+    "Lemma": "פצפוצי אורז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פרג",
+    "Lemma": "פרג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פרג טחון",
+    "Lemma": "פרג טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פרג שלם",
+    "Lemma": "פרג שלם",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פרגית",
+    "Lemma": "פרגית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פרגיות",
+    "Lemma": "פרגית",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "פשתן טחון",
+    "Lemma": "פשתן טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "פתיתים",
+    "Lemma": "פתיתים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צ'ילי",
+    "Lemma": "צ'ילי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צ'ילי אדום",
+    "Lemma": "צ'ילי אדום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צ'ילי גרוס",
+    "Lemma": "צ'ילי גרוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צימוקים",
+    "Lemma": "צימוקים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ציפורן טחון",
+    "Lemma": "ציפורן טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ציר",
+    "Lemma": "ציר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ציר בקר",
+    "Lemma": "ציר בקר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ציר ירקות",
+    "Lemma": "ציר ירקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ציר עוף",
+    "Lemma": "ציר עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צלע",
+    "Lemma": "צלע",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צלעות",
+    "Lemma": "צלע",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "צנוברים",
+    "Lemma": "צנוברים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צנון",
+    "Lemma": "צנון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צנונות",
+    "Lemma": "צנון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "צנונית",
+    "Lemma": "צנונית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "צנוניות",
+    "Lemma": "צנונית",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קארי",
+    "Lemma": "קארי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוואקר",
+    "Lemma": "קוואקר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוואקר דק",
+    "Lemma": "קוואקר דק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוואקר עבה",
+    "Lemma": "קוואקר עבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוטג",
+    "Lemma": "קוטג",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קולה",
+    "Lemma": "קולה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קולרבי",
+    "Lemma": "קולרבי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קולרביים",
+    "Lemma": "קולרבי",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קונפיטורה",
+    "Lemma": "קונפיטורה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוסקוס",
+    "Lemma": "קוסקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוקוס טחון",
+    "Lemma": "קוקוס טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קורנפלור",
+    "Lemma": "קורנפלור",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קורנפלקס",
+    "Lemma": "קורנפלקס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קטשופ",
+    "Lemma": "קטשופ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קיווי",
+    "Lemma": "קיווי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קיוויים",
+    "Lemma": "קיווי",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קימל",
+    "Lemma": "קימל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קינואה",
+    "Lemma": "קינואה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קינואה אדומה",
+    "Lemma": "קינואה אדומה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קינואה לבנה",
+    "Lemma": "קינואה לבנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קינמון",
+    "Lemma": "קינמון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קינמון טחון",
+    "Lemma": "קינמון טחון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קישואים",
+    "Lemma": "קישוא",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קישוא",
+    "Lemma": "קישוא",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קלח תירס",
+    "Lemma": "קלח תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קלחי תירס",
+    "Lemma": "קלח תירס",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קלמנטינה",
+    "Lemma": "קלמנטינה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קלמנטינות",
+    "Lemma": "קלמנטינה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קמח",
+    "Lemma": "קמח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח אורז",
+    "Lemma": "קמח אורז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח חומוס",
+    "Lemma": "קמח חומוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח חיטה מלא",
+    "Lemma": "קמח חיטה מלא",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח כוסמין לבן",
+    "Lemma": "קמח כוסמין לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח כוסמין מלא",
+    "Lemma": "קמח כוסמין מלא",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח לבן",
+    "Lemma": "קמח לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח לחם",
+    "Lemma": "קמח לחם",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח מלא",
+    "Lemma": "קמח מלא",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח עדשים",
+    "Lemma": "קמח עדשים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח פיצה",
+    "Lemma": "קמח פיצה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח פסטה",
+    "Lemma": "קמח פסטה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח קוקוס",
+    "Lemma": "קמח קוקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח שיפון",
+    "Lemma": "קמח שיפון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח שקדים",
+    "Lemma": "קמח שקדים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח תופח",
+    "Lemma": "קמח תופח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח תירס",
+    "Lemma": "קמח תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קמח תפוחי אדמה",
+    "Lemma": "קמח תפוחי אדמה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קפה",
+    "Lemma": "קפה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קפה נמס",
+    "Lemma": "קפה נמס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קצח",
+    "Lemma": "קצח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קציצה",
+    "Lemma": "קציצה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קציצות",
+    "Lemma": "קציצה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קקאו",
+    "Lemma": "קקאו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קרם פרש",
+    "Lemma": "קרם פרש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קרם קוקוס",
+    "Lemma": "קרם קוקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קרקר",
+    "Lemma": "קרקר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קרקרים",
+    "Lemma": "קרקר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "קשיו",
+    "Lemma": "קשיו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קשיו קלוף",
+    "Lemma": "קשיו קלוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ראס אל חנות",
+    "Lemma": "ראס אל חנות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רביולי",
+    "Lemma": "רביולי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוזמרין",
+    "Lemma": "רוזמרין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוזמרין יבש",
+    "Lemma": "רוזמרין יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוטב ברביקיו",
+    "Lemma": "רוטב ברביקיו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוטב טריאקי",
+    "Lemma": "רוטב טריאקי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוטב סויה",
+    "Lemma": "רוטב סויה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוטב עגבניות",
+    "Lemma": "רוטב עגבניות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רוטב צ'ילי",
+    "Lemma": "רוטב צ'ילי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ריבה",
+    "Lemma": "ריבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ריבת חלב",
+    "Lemma": "ריבת חלב",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ריבת תות",
+    "Lemma": "ריבת תות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ריוויון",
+    "Lemma": "ריוויון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רימון",
+    "Lemma": "רימון",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "רימונים",
+    "Lemma": "רימון",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "רסק עגבניות",
+    "Lemma": "רסק עגבניות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שום",
+    "Lemma": "שום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שום גבישי",
+    "Lemma": "שום גבישי",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שומר",
+    "Lemma": "שומר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שומרים",
+    "Lemma": "שומר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "שומשום",
+    "Lemma": "שומשום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוק עוף",
+    "Lemma": "שוק עוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקי עוף",
+    "Lemma": "שוק עוף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "שוקולד",
+    "Lemma": "שוקולד",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקולד חלב",
+    "Lemma": "שוקולד חלב",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקולד לבן",
+    "Lemma": "שוקולד לבן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקולד מריר",
+    "Lemma": "שוקולד מריר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקולד מריר קצוץ",
+    "Lemma": "שוקולד מריר קצוץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שוקולד צ'יפס",
+    "Lemma": "שוקולד צ'יפס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שזיפים",
+    "Lemma": "שזיף",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "שזיף",
+    "Lemma": "שזיף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שזיפים מיובשים",
+    "Lemma": "שזיפים מיובשים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שיבולת שועל",
+    "Lemma": "שיבולת שועל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שיבולת שועל דקה",
+    "Lemma": "שיבולת שועל דקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שיבולת שועל עבה",
+    "Lemma": "שיבולת שועל עבה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שימורי תירס",
+    "Lemma": "שימורי תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמיר",
+    "Lemma": "שמיר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמיר יבש",
+    "Lemma": "שמיר יבש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן",
+    "Lemma": "שמן",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן אגוזים",
+    "Lemma": "שמן אגוזים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן זית",
+    "Lemma": "שמן זית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן חמניות",
+    "Lemma": "שמן חמניות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן קוקוס",
+    "Lemma": "שמן קוקוס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן קנולה",
+    "Lemma": "שמן קנולה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן שומשום",
+    "Lemma": "שמן שומשום",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמן תירס",
+    "Lemma": "שמן תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת",
+    "Lemma": "שמנת",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת חמוצה",
+    "Lemma": "שמנת חמוצה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת לבישול",
+    "Lemma": "שמנת לבישול",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת להקצפה",
+    "Lemma": "שמנת להקצפה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת מתוקה",
+    "Lemma": "שמנת מתוקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמנת צמחית",
+    "Lemma": "שמנת צמחית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמרים",
+    "Lemma": "שמרים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמרים טריים",
+    "Lemma": "שמרים טריים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמרים יבשים",
+    "Lemma": "שמרים יבשים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שניצלים",
+    "Lemma": "שניצל",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "שניצל",
+    "Lemma": "שניצל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית",
+    "Lemma": "שעועית",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית אדומה",
+    "Lemma": "שעועית אדומה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית ירוקה",
+    "Lemma": "שעועית ירוקה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית לבנה",
+    "Lemma": "שעועית לבנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית מש",
+    "Lemma": "שעועית מש",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שעועית שחורה",
+    "Lemma": "שעועית שחורה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שקדים",
+    "Lemma": "שקדים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שקדים מולבנים",
+    "Lemma": "שקדים מולבנים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שקדים פרוסים",
+    "Lemma": "שקדים פרוסים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שקדים שלמים",
+    "Lemma": "שקדים שלמים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שרימפס",
+    "Lemma": "שרימפס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תאנה",
+    "Lemma": "תאנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תאנים",
+    "Lemma": "תאנה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תבלין לבשר",
+    "Lemma": "תבלין לבשר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תבלין לעוף",
+    "Lemma": "תבלין לעוף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תה",
+    "Lemma": "תה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תות",
+    "Lemma": "תות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תותים",
+    "Lemma": "תות",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תימין",
+    "Lemma": "תימין",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תירס",
+    "Lemma": "תירס",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תמצית וניל",
+    "Lemma": "תמצית וניל",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תמצית שקדים",
+    "Lemma": "תמצית שקדים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תמר",
+    "Lemma": "תמר",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תמרים",
+    "Lemma": "תמר",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תמרים מגולענים",
+    "Lemma": "תמרים מגולענים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תערובת תבלינים",
+    "Lemma": "תערובת תבלינים",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תפוז",
+    "Lemma": "תפוז",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תפוזים",
+    "Lemma": "תפוז",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תפוחים",
+    "Lemma": "תפוח",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תפוח",
+    "Lemma": "תפוח",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תפוחי אדמה",
+    "Lemma": "תפוח אדמה",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תפוח אדמה",
+    "Lemma": "תפוח אדמה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תפוח עץ",
+    "Lemma": "תפוח עץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "תפוחי עץ",
+    "Lemma": "תפוח עץ",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "תרד",
+    "Lemma": "תרד",
+    "Kind": "Product",
+    "Plural": false
+  }
+]
