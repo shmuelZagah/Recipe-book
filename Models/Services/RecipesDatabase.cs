@@ -859,6 +859,13 @@ public class RecipesDatabase
             foreach (var item in seed)
             {
                 if (!known.TryGetValue(Hebrew.Key(item.Keyword), out var have)) missing.Add(item);
+                else if (AppConstants.Moves.Contains((have.Category, item.Category)))
+                {
+                    foreach (var table in new[] { nameof(SavedShoppingListItem), nameof(AbstractShoppingListItem) })
+                        await Database.ExecuteAsync($"UPDATE {table} SET Category = ? WHERE Name = ? AND Category = ?", item.Category, have.Keyword, have.Category);
+                    have.Category = item.Category;
+                    await Database.UpdateAsync(have);
+                }
                 else if (have.AmountPerCup == 0 && item.AmountPerCup > 0)
                 {
                     have.AmountPerCup = item.AmountPerCup;

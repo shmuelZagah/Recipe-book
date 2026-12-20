@@ -4930,5 +4930,137 @@
     "Lemma": "נורות",
     "Kind": "Product",
     "Plural": false
+  },
+  {
+    "Surface": "תחליף חלב לתינוקות",
+    "Lemma": "תחליף חלב לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מחית לתינוקות",
+    "Lemma": "מחית לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "דייסה לתינוקות",
+    "Lemma": "דייסה לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קרם החתלה",
+    "Lemma": "קרם החתלה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "שמפו לתינוקות",
+    "Lemma": "שמפו לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סבון לתינוקות",
+    "Lemma": "סבון לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בקבוק לתינוק",
+    "Lemma": "בקבוק לתינוק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "בקבוקים לתינוק",
+    "Lemma": "בקבוק לתינוק",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "חיתולי בד",
+    "Lemma": "חיתולי בד",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "ביסקוויטים לתינוקות",
+    "Lemma": "ביסקוויטים לתינוקות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מטרנה",
+    "Lemma": "מטרנה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "סימילק",
+    "Lemma": "סימילק",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מוצץ",
+    "Lemma": "מוצץ",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מוצצים",
+    "Lemma": "מוצץ",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מעדן יולו",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מעדני יולו",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": true
+  },
+  {
+    "Surface": "מעדן yolo",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "מעדני yolo",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "יולו",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "yolo",
+    "Lemma": "מעדן יולו",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לחמניית אצבע",
+    "Lemma": "לחמניית אצבע",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "לחמניות אצבע",
+    "Lemma": "לחמניית אצבע",
+    "Kind": "Product",
+    "Plural": true
   }
 ]

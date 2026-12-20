@@ -9,7 +9,7 @@ public partial class CategoryPickerPage : ContentPage
     static readonly Dictionary<string, string> Icons = new()
     {
         ["ירקות ופירות"] = "🥬", ["לחם ומאפים"] = "🍞", ["חלב וביצים"] = "🥛", ["בשר, עוף ודגים"] = "🥩", ["שימורים ורטבים"] = "🥫",
-        ["פסטה, אורז, קטניות ודגנים"] = "🍝", ["אפייה, תבלינים וסוכר"] = "🧂", ["חטיפים, אגוזים ופירות יבשים"] = "🥜", ["שמנים וממרחים"] = "🫒",
+        ["דגנים וקטניות"] = "🍝", ["אפייה וסוכר"] = "🧁", ["תבלינים"] = "🧂", ["חטיפים ואגוזים"] = "🥜", ["פעוטות ותינוקות"] = "🍼", ["שמנים וממרחים"] = "🫒",
         ["משקאות"] = "🥤", ["קפואים"] = "❄️", ["ניקיון והיגיינה"] = "🧴", ["כללי"] = "📦",
     };
 
@@ -31,12 +31,12 @@ public partial class CategoryPickerPage : ContentPage
     {
         var tile = new Border
         {
-            Margin = 3, Padding = new Thickness(10, 14),
+            Margin = 3, Padding = new Thickness(6, 8), HeightRequest = 76, // one fixed height: the icon on top, the name (up to two lines) below
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
             Stroke = highlighted ? Color.FromArgb("#4a5a29") : Color.FromArgb("#E0E0E0"),
             StrokeThickness = highlighted ? 2 : 1,
             BackgroundColor = Colors.White,
-            Content = new Label { Text = $"{Icons.GetValueOrDefault(category, "📦")}  {category}", FontSize = 15, TextColor = Colors.Black, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center },
+            Content = new Label { Text = $"{Icons.GetValueOrDefault(category, "📦")}\n{category}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap, TextColor = Colors.Black, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center },
         };
         FlexLayout.SetBasis(tile, new FlexBasis(0.47f, isRelative: true));
         FlexLayout.SetGrow(tile, 1);
