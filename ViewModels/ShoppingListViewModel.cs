@@ -64,12 +64,12 @@ public partial class ShoppingListViewModel : ObservableObject
     private IDisposable _cloudListener;
     private bool _isSyncingFromCloud = false;
 
-    [ObservableProperty] private bool isFreeTextModalOpen = false;
     [ObservableProperty] private string freeTextInput;
 
 
     [ObservableProperty] private bool isEditDisplayModalOpen;
     [ObservableProperty] private string editModalText;
+    [ObservableProperty] private string editModalNote;
     [ObservableProperty] private double editModalQuantity;
     private SavedShoppingListItem _itemBeingEdited;
 
@@ -163,6 +163,8 @@ public partial class ShoppingListViewModel : ObservableObject
             {
                 // 1. Sync the local SQLite database silently
                 var flatList = new List<SavedShoppingListItem>();
+                var localNotes = (await _database.GetItemsForShoppingListAsync(CurrentShoppingList.Id)) // the cloud does not carry notes, so keep the local ones
+                    .Where(i => i.HasNote).GroupBy(i => i.Name).ToDictionary(g => g.Key, g => g.First().Note);
                 foreach (var cloudItem in cloudItems)
                 {
                     string n = cloudItem.N ?? "";
@@ -178,6 +180,7 @@ public partial class ShoppingListViewModel : ObservableObject
                         Name = n,
                         Quantity = cloudItem.Q,
                         Unit = displayUnit,
+                        Note = localNotes.GetValueOrDefault(n, ""),
                         Category = c,
                         DisplayText = displayTxt, // התיקון: שומרים את הטקסט כדי שלא יימחק מהמסד!
                         IsBought = cloudItem.IsBought
@@ -477,6 +480,7 @@ public partial class ShoppingListViewModel : ObservableObject
         // מעבירים לחלון את הכמות, ואת הטקסט הנוכחי 
         EditModalQuantity = item.Quantity;
         EditModalText = Corrections.Phrase(item);
+        EditModalNote = item.Note;
 
         IsEditDisplayModalOpen = true;
     }
@@ -488,6 +492,7 @@ public partial class ShoppingListViewModel : ObservableObject
         IsEditDisplayModalOpen = false;
         _itemBeingEdited = null;
         EditModalText = string.Empty;
+        EditModalNote = string.Empty;
     }
 
     // 3. שמירה: התיקון נזכר, וחל על כל הרשימות והתבניות
@@ -496,11 +501,18 @@ public partial class ShoppingListViewModel : ObservableObject
     {
         var item = _itemBeingEdited;
         string newText = EditModalText?.Trim() ?? "";
+        string newNote = EditModalNote?.Trim() ?? "";
         CloseEditDisplayModal();
 
-        if (item == null || newText.Length == 0) return;
+        if (item == null) return;
+        if (item.Note != newNote)
+        {
+            item.Note = newNote; // the note belongs to this one item, so it is saved on its own and never part of a correction
+            await _database.SaveShoppingListItemAsync(item);
+        }
+
         string oldPhrase = Corrections.Phrase(item);
-        if (Hebrew.Key(newText) == Hebrew.Key(oldPhrase)) return;
+        if (newText.Length == 0 || Hebrew.Key(newText) == Hebrew.Key(oldPhrase)) return;
 
         if (!IsEditingTemplateMode && CurrentShoppingList is { IsShared: true })
         {
@@ -518,27 +530,15 @@ public partial class ShoppingListViewModel : ObservableObject
         await GenerateListAsync();
     }
 
+    /// <summary>Adds the typed line to the open list or template. The input is cleared first so the next item can be typed right away.</summary>
     [RelayCommand]
-    public void OpenFreeTextModal()
-    {
-        if (!IsEditingTemplateMode && (CurrentShoppingList == null || CurrentShoppingList.Id == -1)) return;
-        if (IsEditingTemplateMode && CurrentAbstractTemplate == null) return;
-
-        FreeTextInput = string.Empty; // איפוס השדה
-        IsFreeTextModalOpen = true;
-        IsListsMenuOpen = false; // סגירת תפריט צדדי אם פתוח
-    }
-
-    [RelayCommand]
-    public void CloseFreeTextModal() => IsFreeTextModalOpen = false;
-
-    [RelayCommand]
-    public async Task ConfirmFreeTextAddAsync()
+    public async Task AddTypedItemAsync()
     {
         if (string.IsNullOrWhiteSpace(FreeTextInput)) return;
+        if (IsEditingTemplateMode ? CurrentAbstractTemplate == null : CurrentShoppingList == null || CurrentShoppingList.Id == -1) return;
 
         string text = FreeTextInput;
-        IsFreeTextModalOpen = false;
+        FreeTextInput = string.Empty;
 
         await AddTypedLineAsync(text);
         await GenerateListAsync();
@@ -579,15 +579,15 @@ public partial class ShoppingListViewModel : ObservableObject
         var known = conversions.FirstOrDefault(c => Hebrew.Key(c.Keyword) == Hebrew.Key(line.Name) && !string.IsNullOrWhiteSpace(c.Category));
         if (known != null) return known;
 
-        var categories = AppConstants.ShoppingCategories.Append("כללי").Distinct().ToArray();
-        string chosen = await Application.Current.MainPage.DisplayActionSheet($"לאיזו מחלקה שייך '{line.Name}'?", "ביטול", null, categories);
-        if (string.IsNullOrEmpty(chosen) || chosen == "ביטול") return null;
+        var suggestions = CategorySuggester.Suggest(line.Name, conversions.Select(c => (c.Keyword, c.Category)));
+        if (await Prompts.ChooseCategoryAsync(line.Name, suggestions) is not { } picked) return null;
+        var (chosen, remember) = picked;
 
         var created = new Recipe_book.Models.Recipes.IngredientConversion
         {
             Keyword = line.Name, BaseUnit = Units.IsCookingMeasure(line.Unit) ? "מ״ל" : Units.Family(line.Unit), AmountPerCup = 0, Category = chosen,
         };
-        await _database.AddIngredientConversionAsync(created);
+        if (remember) await _database.AddIngredientConversionAsync(created);
         return created;
     }
 
@@ -629,6 +629,7 @@ public partial class ShoppingListViewModel : ObservableObject
                     Name = i.Name,
                     Quantity = i.Quantity,
                     Unit = i.Unit,
+                    Note = i.Note,
                     Category = i.Category,
                     IsBought = false
                 };
@@ -638,14 +639,14 @@ public partial class ShoppingListViewModel : ObservableObject
                 return item;
             }).ToList();
 
-            var grouped = mappedItems.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => g.CategoryName);
+            var grouped = mappedItems.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => AppConstants.CategoryRank(g.CategoryName));
             foreach (var group in grouped) GroupedShoppingItems.Add(group);
             return;
         }
 
         if (CurrentShoppingList == null || CurrentShoppingList.Id == -1) return;
         var items = await _database.GetItemsForShoppingListAsync(CurrentShoppingList.Id);
-        var aggregatedGrouped = items.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => g.CategoryName);
+        var aggregatedGrouped = items.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => AppConstants.CategoryRank(g.CategoryName));
 
         foreach (var group in aggregatedGrouped)
         {

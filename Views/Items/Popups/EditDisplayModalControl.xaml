@@ -32,6 +32,15 @@
                     </Frame>
                 </Grid>
 
+                <Frame Padding="0" CornerRadius="8" BorderColor="#E0E0E0" HasShadow="False" BackgroundColor="#F9F9F9">
+                    <Entry Text="{Binding EditModalNote}"
+                           Placeholder="הערה"
+                           ReturnType="Done"
+                           ReturnCommand="{Binding SaveEditDisplayCommand}"
+                           Margin="10,0"
+                           VerticalOptions="Center"/>
+                </Frame>
+
                 <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,5,0,0">
                     <Button Grid.Column="0" Text="ביטול" Command="{Binding CloseEditDisplayModalCommand}" BackgroundColor="Transparent" TextColor="Gray" BorderColor="Gray" BorderWidth="1" CornerRadius="8" HeightRequest="45" FontAttributes="Bold"/>
                     <Button Grid.Column="1" Text="שמור" Command="{Binding SaveEditDisplayCommand}" Clicked="EditEntry_Completed" BackgroundColor="{StaticResource Primary}" TextColor="White" CornerRadius="8" HeightRequest="45" FontAttributes="Bold"/>

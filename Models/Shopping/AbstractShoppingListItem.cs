@@ -23,6 +23,12 @@ public partial class AbstractShoppingListItem : ObservableObject, IShoppingLine
     private string displayText;
     public string PluralName { get; set; }
     public string CustomDisplay { get; set; }
+
+    /// <summary>Free text shown under the item: what the parser set aside (size, percentage, what is inside a pack) or what the user typed.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))]
+    private string note = "";
+
+    [Ignore] public bool HasNote => !string.IsNullOrWhiteSpace(Note);
     public string DisplayText
     {
         get => displayText;

@@ -8,6 +8,7 @@ public interface IShoppingLine
     string Unit { get; set; }
     string Category { get; set; }
     string CustomDisplay { get; set; }
+    string Note { get; set; }
     void UpdateDisplayText();
 }
 
@@ -32,7 +33,7 @@ public static class ShoppingMerger
             target.Unit = line.Unit;
             items.Add(target);
         }
-        Absorb(target, line.Quantity, line.Unit, line.StoredName, lex);
+        Absorb(target, line.Quantity, line.Unit, line.StoredName, line.Note, lex);
         return target;
     }
 
@@ -47,14 +48,14 @@ public static class ShoppingMerger
             int at = kept.FindIndex(k => Same(k.Sign, sign));
             if (at < 0) { kept.Add((item, sign)); continue; }
 
-            Absorb(kept[at].Item, item.Quantity, item.Unit, item.Name, lex);
+            Absorb(kept[at].Item, item.Quantity, item.Unit, item.Name, item.Note, lex);
             removed.Add(item);
         }
         foreach (var gone in removed) items.Remove(gone);
         return removed;
     }
 
-    static void Absorb(IShoppingLine target, double quantity, string? unit, string name, Lexicon lex)
+    static void Absorb(IShoppingLine target, double quantity, string? unit, string name, string? note, Lexicon lex)
     {
         var (added, _) = Units.ToBase(quantity, lex.UnitLemma(unit));
         var (existing, family) = Units.ToBase(target.Quantity, lex.UnitLemma(target.Unit));
@@ -62,9 +63,14 @@ public static class ShoppingMerger
 
         target.Unit = merged == Units.None ? "" : merged;
         target.CustomDisplay = null!; // the text is rebuilt from the new quantity
+        target.Note = JoinNotes(target.Note, note);
         LearnPluralPair(target.Name, name, lex);
         target.UpdateDisplayText();
     }
+
+    /// <summary>One line of notes: the notes of merged lines are joined with a comma, without repeating one.</summary>
+    static string JoinNotes(string? a, string? b) =>
+        string.Join(", ", $"{a},{b}".Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).DistinctBy(Hebrew.Key));
 
     /// <summary>When two spellings differ only by plural ("עגבניות שרי" / "עגבנייה שרי"), remember which is the plural.</summary>
     static void LearnPluralPair(string a, string b, Lexicon lex)

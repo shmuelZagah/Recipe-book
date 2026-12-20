@@ -94,8 +94,9 @@ public class ShoppingListBuilderService
         if (string.IsNullOrWhiteSpace(finalName)) return null;
         if (finalName != name) await RenameAsync(ingredient, finalName);
 
-        var category = await Prompts.ChooseAsync($"לאיזו מחלקה שייך '{finalName}'?", "דלג", AppConstants.ShoppingCategories);
-        if (category == null) return null;
+        var suggestions = CategorySuggester.Suggest(finalName, catalog.All.Select(c => (c.Keyword, c.Category)));
+        if (await Prompts.ChooseCategoryAsync(finalName, suggestions) is not { } picked) return null;
+        var category = picked.Category;
 
         double gramsPerCup = 0;
         if (Units.IsCookingMeasure(unit)) double.TryParse(await Prompts.AskAsync("משקל המצרך", $"כמה גרם שוקלת כוס אחת של '{finalName}'?", numeric: true), out gramsPerCup);
@@ -155,6 +156,8 @@ public class ShoppingListBuilderService
         {
             foreach (var key in _lex.Keys(conversion.Keyword)) _byKey.TryAdd(key, conversion);
         }
+
+        public IEnumerable<IngredientConversion> All => _byKey.Values.Distinct();
 
         public IngredientConversion? Exact(string name) =>
             _lex.Keys(name).Select(key => _byKey.GetValueOrDefault(key)).FirstOrDefault(c => c != null);

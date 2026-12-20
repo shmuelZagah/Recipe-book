@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Recipe_book.Views.Items.QuickAddBar"
+             x:Name="Root"
+             FlowDirection="LeftToRight">
+
+    <!-- Layout is forced LTR so the plus sits on the left; the entry itself is RTL for Hebrew text.
+         Collapsed: only the pill is visible. Focused: the pill slides right and the plus comes out from behind it. -->
+    <Grid HeightRequest="52">
+
+        <!-- Plus segment: sits behind the pill and peeks out on its left side -->
+        <Border x:Name="PlusSegment" HorizontalOptions="Start" WidthRequest="90" Opacity="0" InputTransparent="True"
+                BackgroundColor="#E4E4E4" Stroke="#9E9E9E" StrokeThickness="1" StrokeShape="RoundRectangle 26">
+            <ImageButton Source="add_icon.svg" Command="{Binding Command, Source={x:Reference Root}}" Clicked="OnPlusClicked"
+                         HorizontalOptions="Start" VerticalOptions="Center"
+                         WidthRequest="42" HeightRequest="42" Padding="9" Margin="3,0,0,0" BackgroundColor="Transparent" />
+        </Border>
+
+        <!-- Text pill -->
+        <Border x:Name="Pill" BackgroundColor="White" Stroke="#9E9E9E" StrokeThickness="1" StrokeShape="RoundRectangle 26">
+            <Grid ColumnDefinitions="*, Auto" Padding="14,0,16,0" ColumnSpacing="8">
+                <Entry x:Name="InputEntry"
+                       Grid.Column="0"
+                       Text="{Binding Text, Source={x:Reference Root}}"
+                       Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                       ReturnType="Send"
+                       ReturnCommand="{Binding Command, Source={x:Reference Root}}"
+                       Completed="OnEntryCompleted"
+                       Focused="OnEntryFocused"
+                       Unfocused="OnEntryUnfocused"
+                       FlowDirection="RightToLeft"
+                       FontSize="16"
+                       TextColor="Black"
+                       BackgroundColor="Transparent"
+                       VerticalOptions="Center" />
+
+                <Image Grid.Column="1" Source="pencil_light_withline_icon.svg"
+                       WidthRequest="22" HeightRequest="22" Opacity="0.6" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

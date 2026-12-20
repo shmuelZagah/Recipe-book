@@ -7,7 +7,7 @@
              xmlns:popups="clr-namespace:Recipe_book.Views.Items.Popups"
              FlowDirection="RightToLeft">
     <Grid>
-        <Grid BackgroundColor="#F5F5F5" RowDefinitions="Auto, *">
+        <Grid BackgroundColor="#F5F5F5" RowDefinitions="Auto, *, Auto">
 
             <!-- כותרת עליונה -->
             <Border Grid.Row="0" BackgroundColor="White" StrokeThickness="0" Margin="0,0,0,5" ZIndex="5">
@@ -97,15 +97,18 @@
                                         <!-- צ'קבוקס -->
                                         <CheckBox Grid.Column="0" IsChecked="{Binding IsBought}" Color="{StaticResource Primary}" VerticalOptions="Center"/>
 
-                                        <!-- שם המצרך -->
-                                        <Label Grid.Column="1" Text="{Binding DisplayText}" VerticalOptions="Center" FontSize="16" TextColor="Black" Margin="15,0">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding IsBought}" Value="True">
-                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                    <Setter Property="TextColor" Value="LightGray" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
+                                        <!-- Item text, with its note (if any) underneath -->
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="15,0" Spacing="2">
+                                            <Label Text="{Binding DisplayText}" FontSize="16" TextColor="Black">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsBought}" Value="True">
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                        <Setter Property="TextColor" Value="LightGray" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="13" TextColor="#8A8A8A" />
+                                        </VerticalStackLayout>
 
                                         <!-- כפתור העריכה החדש -->
                                         <ImageButton Grid.Column="2" 
@@ -312,42 +315,13 @@
                     </Frame>
                 </Grid>
 
-                <!-- כפתור פלוס מרחף -->
-                <VerticalStackLayout HorizontalOptions="End" VerticalOptions="End" Margin="20,10,20,10" Spacing="15" ZIndex="5">
-                    <items:FloatingActionControl 
-                    IconSource="add_icon.svg" 
-                    ButtonColor="{StaticResource Primary}"
-                    ButtonSize="56"
-                    IconSize="32"
-                    Command="{Binding OpenFreeTextModalCommand}" />
-                </VerticalStackLayout>
-
             </Grid>
-        </Grid>
 
-        <!-- חלונית צפה חכמה להוספת מצרך בטקסט חופשי -->
-        <Grid BackgroundColor="#99000000" IsVisible="{Binding IsFreeTextModalOpen}" ZIndex="25">
-            <Frame VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="340" CornerRadius="15" Padding="20" BackgroundColor="White" HasShadow="True">
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="מה תרצה להוסיף?" FontAttributes="Bold" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource Primary}"/>
-                    <Label Text="לדוגמה: 2 קילו עגבניות, חצי חבילת פסטה..." FontSize="12" TextColor="Gray" HorizontalOptions="Center" Margin="0,-5,0,5"/>
-
-                    <Frame Padding="0" CornerRadius="8" BorderColor="#E0E0E0" HasShadow="False" BackgroundColor="#F9F9F9">
-                        <Entry x:Name="FreeTextInputEntry"
-                               Text="{Binding FreeTextInput}" 
-                               Placeholder="הקלד כאן..." 
-                               ReturnType="Done" 
-                               ReturnCommand="{Binding ConfirmFreeTextAddCommand}"
-                               Completed="FreeTextInputEntry_Completed"
-                               Margin="10,0" />
-                    </Frame>
-
-                    <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
-                        <Button Grid.Column="0" Text="ביטול" Command="{Binding CloseFreeTextModalCommand}" BackgroundColor="Transparent" TextColor="Gray" BorderColor="Gray" BorderWidth="1" CornerRadius="8" HeightRequest="45" FontAttributes="Bold"/>
-                        <Button Grid.Column="1" Text="הוסף" Command="{Binding ConfirmFreeTextAddCommand}" Clicked="FreeTextInputEntry_Completed" BackgroundColor="{StaticResource Primary}" TextColor="White" CornerRadius="8" HeightRequest="45" FontAttributes="Bold"/>
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
+            <!-- Quick-add bar: type a line and send, it goes straight into the list. The shell's nav bar row already leaves a transparent strip above it, so no bottom margin is needed -->
+            <items:QuickAddBar Grid.Row="2" Margin="14,8,14,0" ZIndex="5"
+                               Text="{Binding FreeTextInput}"
+                               Placeholder="הוסף מצרכים"
+                               Command="{Binding AddTypedItemCommand}" />
         </Grid>
 
         <items:LoadingOverlayControl VerticalOptions="Center" IsLoading="{Binding IsLoading}" LoadingText="{Binding LoadingText}" ZIndex="30"/>

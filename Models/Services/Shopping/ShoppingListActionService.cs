@@ -32,7 +32,7 @@ public class ShoppingListActionService
             foreach (var item in await _database.GetItemsForShoppingListAsync(list.Id))
                 merged.Add(new SavedShoppingListItem
                 {
-                    ListId = newListId, Name = item.Name, Quantity = item.Quantity, Unit = item.Unit,
+                    ListId = newListId, Name = item.Name, Quantity = item.Quantity, Unit = item.Unit, Note = item.Note,
                     Category = string.IsNullOrWhiteSpace(item.Category) ? "כללי" : item.Category,
                 });
 
@@ -101,7 +101,7 @@ public class ShoppingListActionService
                 sb.AppendLine($"--- *{group.CategoryName}* ---");
                 foreach (var item in group)
                 {
-                    sb.AppendLine($"{(item.IsBought ? "✅" : "🔲")} {item.DisplayText}");
+                    sb.AppendLine($"{(item.IsBought ? "✅" : "🔲")} {item.DisplayText}{(item.HasNote ? $" ({item.Note})" : "")}");
                 }
                 sb.AppendLine();
             }

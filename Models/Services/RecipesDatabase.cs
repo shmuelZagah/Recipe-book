@@ -99,6 +99,7 @@ public class RecipesDatabase
             _ = Task.Run(async () => await ProcessPendingDeletionsAsync());
         }
 
+        await MigrateCategoriesAsync();
         await SeedIngredientsFromJsonAsync();
         await FixUnitSpellingAsync();
         await LoadLexiconAsync();
@@ -842,35 +843,43 @@ public class RecipesDatabase
     }
 
     /// <summary>
-    /// Loads the initial dictionary of ingredient measurements and categories from an embedded JSON file.
+    /// Merges the shipped dictionary of products (category, what a cup weighs) into the database: products that are missing are added,
+    /// and a known product that has no cup weight yet gets the shipped one. What the user added or changed is never overwritten.
     /// </summary>
     public async Task SeedIngredientsFromJsonAsync()
     {
-        var count = await Database.Table<IngredientConversion>().CountAsync();
-
-        // Only seed if the table is empty to avoid duplicates on subsequent runs
-        if (count == 0)
+        try
         {
-            try
+            using var stream = await FileSystem.OpenAppPackageFileAsync("ingredients.json");
+            using var reader = new StreamReader(stream);
+            var seed = JsonSerializer.Deserialize<List<IngredientConversion>>(await reader.ReadToEndAsync()) ?? new();
+
+            var known = (await Database.Table<IngredientConversion>().ToListAsync()).GroupBy(c => Hebrew.Key(c.Keyword)).ToDictionary(g => g.Key, g => g.First());
+            var missing = new List<IngredientConversion>();
+            foreach (var item in seed)
             {
-                // Read from MauiAsset
-                using var stream = await FileSystem.OpenAppPackageFileAsync("ingredients.json");
-                using var reader = new StreamReader(stream);
-                var json = await reader.ReadToEndAsync();
-
-                var conversions = JsonSerializer.Deserialize<List<IngredientConversion>>(json);
-
-                if (conversions != null && conversions.Any())
+                if (!known.TryGetValue(Hebrew.Key(item.Keyword), out var have)) missing.Add(item);
+                else if (have.AmountPerCup == 0 && item.AmountPerCup > 0)
                 {
-                    await Database.InsertAllAsync(conversions);
-                    System.Diagnostics.Debug.WriteLine($"Successfully seeded {conversions.Count} ingredient conversions.");
+                    have.AmountPerCup = item.AmountPerCup;
+                    have.BaseUnit = item.BaseUnit;
+                    await Database.UpdateAsync(have);
                 }
             }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error seeding ingredients: {ex.Message}");
-            }
+            await Database.InsertAllAsync(missing);
         }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error seeding ingredients: {ex.Message}");
+        }
+    }
+
+    /// <summary>Moves everything saved under an old category name to its new one (see <see cref="AppConstants.LegacyCategories"/>). Harmless once nothing uses the old names.</summary>
+    private async Task MigrateCategoriesAsync()
+    {
+        foreach (var (oldName, newName) in AppConstants.LegacyCategories)
+            foreach (var table in new[] { nameof(IngredientConversion), nameof(SavedShoppingListItem), nameof(AbstractShoppingListItem) })
+                await Database.ExecuteAsync($"UPDATE {table} SET Category = ? WHERE Category = ?", newName, oldName);
     }
 
     /// <summary>Installs seeded before the fix stored ml as מ"ל (plain quote), which never matched the app's מ״ל.</summary>
