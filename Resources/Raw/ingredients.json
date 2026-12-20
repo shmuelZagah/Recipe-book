@@ -4096,5 +4096,29 @@
     "BaseUnit": "מ״ל",
     "AmountPerCup": 0,
     "Category": "ניקיון והיגיינה"
+  },
+  {
+    "Keyword": "ספוגיות",
+    "BaseUnit": "יחידות",
+    "AmountPerCup": 0,
+    "Category": "ניקיון והיגיינה"
+  },
+  {
+    "Keyword": "קוקה קולה",
+    "BaseUnit": "מ״ל",
+    "AmountPerCup": 0,
+    "Category": "משקאות"
+  },
+  {
+    "Keyword": "נייר כסף",
+    "BaseUnit": "יחידות",
+    "AmountPerCup": 0,
+    "Category": "ניקיון והיגיינה"
+  },
+  {
+    "Keyword": "נורות",
+    "BaseUnit": "יחידות",
+    "AmountPerCup": 0,
+    "Category": "ניקיון והיגיינה"
   }
 ]

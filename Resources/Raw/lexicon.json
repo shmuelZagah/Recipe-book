@@ -4906,5 +4906,29 @@
     "Lemma": "יוגורט",
     "Kind": "Product",
     "Plural": true
+  },
+  {
+    "Surface": "ספוגיות",
+    "Lemma": "ספוגיות",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "קוקה קולה",
+    "Lemma": "קוקה קולה",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נייר כסף",
+    "Lemma": "נייר כסף",
+    "Kind": "Product",
+    "Plural": false
+  },
+  {
+    "Surface": "נורות",
+    "Lemma": "נורות",
+    "Kind": "Product",
+    "Plural": false
   }
 ]

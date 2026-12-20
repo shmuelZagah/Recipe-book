@@ -24,6 +24,11 @@ public static class CategorySuggester
         return scores.Where(p => p.Value * 2 >= best).OrderByDescending(p => p.Value).Take(max).Select(p => p.Key).ToList(); // weak guesses next to a strong one are only noise
     }
 
+    static readonly System.Text.RegularExpressions.Regex Frozen = new(@"(?:^|\s)(?:קפוא|קפואה|קפואים|קפואות|מוקפא|מוקפאים)(?:\s|$)");
+
+    /// <summary>A category that needs no question: "חומוס קפוא" is always a frozen product. Null when it is not obvious.</summary>
+    public static string? Obvious(string name) => Frozen.IsMatch(name) ? "קפואים" : null;
+
     static string[] Words(string text) => Hebrew.Key(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>The same word, or the same stem with another ending ("גבינת" ~ "גבינה", "חיתולים" ~ "חיתול").</summary>

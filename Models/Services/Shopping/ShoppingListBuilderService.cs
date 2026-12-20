@@ -94,9 +94,13 @@ public class ShoppingListBuilderService
         if (string.IsNullOrWhiteSpace(finalName)) return null;
         if (finalName != name) await RenameAsync(ingredient, finalName);
 
-        var suggestions = CategorySuggester.Suggest(finalName, catalog.All.Select(c => (c.Keyword, c.Category)));
-        if (await Prompts.ChooseCategoryAsync(finalName, suggestions) is not { } picked) return null;
-        var category = picked.Category;
+        var category = CategorySuggester.Obvious(finalName);
+        if (category == null)
+        {
+            var suggestions = CategorySuggester.Suggest(finalName, catalog.All.Select(c => (c.Keyword, c.Category)));
+            if (await Prompts.ChooseCategoryAsync(finalName, suggestions) is not { } picked) return null;
+            category = picked.Category;
+        }
 
         double gramsPerCup = 0;
         if (Units.IsCookingMeasure(unit)) double.TryParse(await Prompts.AskAsync("משקל המצרך", $"כמה גרם שוקלת כוס אחת של '{finalName}'?", numeric: true), out gramsPerCup);

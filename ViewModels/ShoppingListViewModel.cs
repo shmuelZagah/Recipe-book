@@ -579,9 +579,13 @@ public partial class ShoppingListViewModel : ObservableObject
         var known = conversions.FirstOrDefault(c => Hebrew.Key(c.Keyword) == Hebrew.Key(line.Name) && !string.IsNullOrWhiteSpace(c.Category));
         if (known != null) return known;
 
-        var suggestions = CategorySuggester.Suggest(line.Name, conversions.Select(c => (c.Keyword, c.Category)));
-        if (await Prompts.ChooseCategoryAsync(line.Name, suggestions) is not { } picked) return null;
-        var (chosen, remember) = picked;
+        var (chosen, remember) = (CategorySuggester.Obvious(line.Name), true);
+        if (chosen == null)
+        {
+            var suggestions = CategorySuggester.Suggest(line.Name, conversions.Select(c => (c.Keyword, c.Category)));
+            if (await Prompts.ChooseCategoryAsync(line.Name, suggestions) is not { } picked) return null;
+            (chosen, remember) = picked;
+        }
 
         var created = new Recipe_book.Models.Recipes.IngredientConversion
         {
