@@ -19,14 +19,14 @@
     <Color x:Key="RoleOutline">#CFCFCF</Color>
 
     <!-- ===== Shapes: ריבוע עם פינות עגולות ===== -->
-    <Style x:Key="CardBorder" TargetType="Border">
+    <Style x:Key="CardBorderStyle" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource RoleSurface}"/>
         <Setter Property="Stroke" Value="{StaticResource RoleOutline}"/>
         <Setter Property="StrokeThickness" Value="1"/>
         <Setter Property="StrokeShape" Value="RoundRectangle 20"/>
     </Style>
 
-    <Style x:Key="TileBorder" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+    <Style x:Key="TileBorder" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
         <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
     </Style>
 

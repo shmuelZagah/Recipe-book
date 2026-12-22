@@ -55,7 +55,7 @@
 
                 <HorizontalStackLayout Grid.Row="1" Spacing="10" Margin="0,2,0,0">
                     <HorizontalStackLayout Spacing="4">
-                        <Image Source="clock_icon_gray.png" HeightRequest="12" WidthRequest="12" VerticalOptions="Center"/>
+                        <Image Source="clock_icon_gray.svg" HeightRequest="12" WidthRequest="12" VerticalOptions="Center"/>
                         <Label Text="{Binding RecipePrepTime, Source={x:Reference this}}" FontSize="12" TextColor="{StaticResource Gray600}"/>
                     </HorizontalStackLayout>
 

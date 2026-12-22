@@ -21,7 +21,7 @@
                     <!-- Width 280 must match cardWidth in DailyMealsControl.xaml.cs -->
                     <ContentView WidthRequest="280" Padding="10,0">
 
-                        <Border Style="{StaticResource CardBorder}"
+                        <Border Style="{StaticResource CardBorderStyle}"
                                 HeightRequest="360"
                                 VerticalOptions="Center"
                                 Padding="14,20,14,14">
