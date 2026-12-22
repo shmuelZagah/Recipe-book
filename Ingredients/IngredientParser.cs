@@ -16,8 +16,8 @@ public record Parsed(double Quantity, string Unit, string Name, string NameSurfa
 public static class IngredientParser
 {
     // Parts that become the note: brackets, ", note", "/ alternative", "או alternative", "+ extra", trailing remarks ("בלי עור", egg size) and percentages ("32-38%")
-    static readonly Regex NoteParts = new(@"\([^)]*\)|,\s.*$|\s(?:/|או|\+)\s.*$|(?<=\p{L})/.*$|\s*(?:לפי הטעם|לא חובה|אופציונלי)\s*$|\s(?:בלי|ללא)\s(?:עור|עצמות|גרעינים|זרעים|קליפה)\s*$|\s(?:גודל|מידה)\s\S+\s*$|\s(?:XL|L|M|S|AAA|AA)\s*$|\s\d+(?:[.,\-]\d+)*%", RegexOptions.Compiled);
-    static readonly Regex Prefix = new(@"^(?:[^\p{L}\p{N}]+|כ[-\s]+(?=\d)|(?:לפי הטעם|עוד)\s+(?=\S))", RegexOptions.Compiled); // whatever bullet starts the line, "כ-" (about)
+    static readonly Regex NoteParts = new(@"\([^)]*\)|,\s.*$|\s(?:/|או|\+)\s.*$|\sבערך\s.*$|(?<=\p{L})/.*$|\s*(?:לפי הטעם|לא חובה|אופציונלי)\s*$|\s(?:בלי|ללא)\s(?:עור|עצמות|גרעינים|זרעים|קליפה)\s*$|\s(?:גודל|מידה)\s\S+\s*$|\s(?:XL|L|M|S|AAA|AA)\s*$|\s\d+(?:[.,\-]\d+)*%", RegexOptions.Compiled);
+    static readonly Regex Prefix = new(@"^(?:[^\p{L}\p{N}]+|כ[-\s]+(?=\d)|בערך\s+(?=\d)|(?:לפי הטעם|עוד)\s+(?=\S))", RegexOptions.Compiled); // whatever bullet starts the line, "כ-" (about)
     static readonly Regex Trailing = new(@"[\s.!;:,?]+$", RegexOptions.Compiled);
     static readonly Regex PercentWords = new(@"(\S+)\s+אחוז(?:ים)?", RegexOptions.Compiled); // "חמש אחוז" -> "5%"
     static readonly Regex MultiplyFirst = new(@"^[xX×*]\s*(\d+)\s+", RegexOptions.Compiled); // "x2 חלב"

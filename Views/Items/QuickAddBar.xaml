@@ -11,14 +11,14 @@
 
         <!-- Plus segment: sits behind the pill and peeks out on its left side -->
         <Border x:Name="PlusSegment" HorizontalOptions="Start" WidthRequest="90" Opacity="0" InputTransparent="True"
-                BackgroundColor="#E4E4E4" Stroke="#9E9E9E" StrokeThickness="1" StrokeShape="RoundRectangle 26">
+                BackgroundColor="{StaticResource BarPlusBackground}" Stroke="{StaticResource BarBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 26">
             <ImageButton Source="add_icon.svg" Command="{Binding Command, Source={x:Reference Root}}" Clicked="OnPlusClicked"
                          HorizontalOptions="Start" VerticalOptions="Center"
                          WidthRequest="42" HeightRequest="42" Padding="9" Margin="3,0,0,0" BackgroundColor="Transparent" />
         </Border>
 
         <!-- Text pill -->
-        <Border x:Name="Pill" BackgroundColor="White" Stroke="#9E9E9E" StrokeThickness="1" StrokeShape="RoundRectangle 26">
+        <Border x:Name="Pill" BackgroundColor="{StaticResource White}" Stroke="{StaticResource BarBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 26">
             <Grid ColumnDefinitions="*, Auto" Padding="14,0,16,0" ColumnSpacing="8">
                 <Entry x:Name="InputEntry"
                        Grid.Column="0"
@@ -31,7 +31,7 @@
                        Unfocused="OnEntryUnfocused"
                        FlowDirection="RightToLeft"
                        FontSize="16"
-                       TextColor="Black"
+                       TextColor="{StaticResource Black}"
                        BackgroundColor="Transparent"
                        VerticalOptions="Center" />
 

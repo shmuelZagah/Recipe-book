@@ -1,4 +1,4 @@
-﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<?xml version = "1.0" encoding = "UTF-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Recipe_book"
@@ -10,6 +10,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Roles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
             <!--Convertors-->
@@ -18,6 +19,8 @@
             <converters:BlackOrWhiteConverter x:Key="BlackOrWhiteConverter" />
             <converters:RatingToStarImageConverter x:Key="RatingToStarImageConverter"/>
             <converters:ScreenRatioConverter x:Key="ScreenRatioConverter"/>
+            <converters:RatingTextConverter x:Key="RatingTextConverter"/>
+            <converters:TimeAgoConverter x:Key="TimeAgoConverter"/>
 
 
         </ResourceDictionary>

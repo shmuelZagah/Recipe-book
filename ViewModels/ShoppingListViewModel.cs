@@ -123,6 +123,200 @@ public partial class ShoppingListViewModel : ObservableObject
 
     [RelayCommand] public void ToggleListsMenu() => IsListsMenuOpen = !IsListsMenuOpen;
 
+    //------------------------------
+    #region Search, Filter, Sorting, Swipe Actions
+    //------------------------------
+
+    private List<SavedShoppingListItem> _master = new(); // every item of the open list or template; the screen shows the part that passes the search and the filter
+    private CancellationTokenSource _undoTimer;
+    private Func<Task> _undoAction;
+
+    [ObservableProperty] private string searchQuery = "";
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(FilterLabel))] private string categoryFilter = "";
+
+    /// <summary>What happens to an item once it is ticked: it moves to a "bought" section at the bottom (Sink), disappears (Hide) or stays where it is (Keep). A setting of the page.</summary>
+    public const string Sink = "sink", Hide = "hide", Keep = "keep";
+    private const string BoughtSection = "נקנו";
+    [ObservableProperty] private string boughtMode = Preferences.Default.Get("shopping_bought_mode", Sink);
+    [ObservableProperty] private bool isUndoVisible;
+    [ObservableProperty] private string undoText = "";
+
+    public string FilterLabel => CategoryFilter.Length > 0 ? $"סינון: {CategoryFilter}" : "סינון";
+
+    partial void OnSearchQueryChanged(string value) => Rebuild();
+    partial void OnCategoryFilterChanged(string value) => Rebuild();
+    partial void OnBoughtModeChanged(string value)
+    {
+        Preferences.Default.Set("shopping_bought_mode", value);
+        Rebuild();
+    }
+
+    private bool Passes(SavedShoppingListItem item)
+    {
+        if (BoughtMode == Hide && item.IsBought) return false;
+        if (CategoryFilter.Length > 0 && item.Category != CategoryFilter) return false;
+        var query = Hebrew.Key(SearchQuery ?? "");
+        return query.Length == 0 || Hebrew.Key($"{item.Name} {item.DisplayText} {item.Note}").Contains(query);
+    }
+
+    /// <summary>
+    /// Brings the screen in line with the master list, the search and the filter, by moving what is already shown instead of clearing it,
+    /// so the list does not jump back to the top when an item is ticked. In Sink mode the ticked items leave their categories and wait in one "bought" section at the bottom,
+    /// so the top of the list holds only what is still to buy.
+    /// </summary>
+    private void Rebuild()
+    {
+        var shown = _master.Where(Passes).ToList();
+        var wanted = shown.Where(i => !(BoughtMode == Sink && i.IsBought)).GroupBy(i => i.Category ?? "כללי")
+            .Select(g => (Name: g.Key, Items: g.ToList()))
+            .OrderBy(g => AppConstants.CategoryRank(g.Name)).ToList();
+        var bought = shown.Where(i => BoughtMode == Sink && i.IsBought).ToList();
+        if (bought.Count > 0) wanted.Add((BoughtSection, bought));
+
+        for (int i = GroupedShoppingItems.Count - 1; i >= 0; i--)
+            if (!wanted.Any(g => g.Name == GroupedShoppingItems[i].CategoryName)) GroupedShoppingItems.RemoveAt(i);
+
+        for (int index = 0; index < wanted.Count; index++)
+        {
+            var (name, items) = wanted[index];
+            int at = GroupedShoppingItems.ToList().FindIndex(g => g.CategoryName == name);
+            if (at < 0) { GroupedShoppingItems.Insert(index, new ShoppingItemGroup(name, items)); continue; }
+            if (at != index) GroupedShoppingItems.Move(at, index);
+
+            var group = GroupedShoppingItems[index];
+            for (int i = group.Count - 1; i >= 0; i--) if (!items.Contains(group[i])) group.RemoveAt(i);
+            for (int i = 0; i < items.Count; i++)
+            {
+                int from = group.IndexOf(items[i]);
+                if (from < 0) group.Insert(i, items[i]);
+                else if (from != i) group.Move(from, i);
+            }
+        }
+        EmptyViewText = _master.Count > 0 && GroupedShoppingItems.Count == 0 ? "אין מצרכים שמתאימים לחיפוש או לסינון" : "אין מצרכים ברשימה זו";
+    }
+
+    [RelayCommand]
+    public async Task OpenFilterMenuAsync()
+    {
+        const string all = "כל הקטגוריות";
+        var present = _master.Select(i => i.Category).Where(c => !string.IsNullOrEmpty(c)).Distinct().OrderBy(AppConstants.CategoryRank).ToList();
+        if (await Prompts.ChooseAsync("איזו קטגוריה להציג?", "ביטול", present.Prepend(all)) is { } picked) CategoryFilter = picked == all ? "" : picked;
+    }
+
+    /// <summary>The settings of this page: what a ticked item does, and clearing all ticks.</summary>
+    [RelayCommand]
+    public async Task OpenPageSettingsAsync()
+    {
+        string Mark(string mode, string text) => BoughtMode == mode ? $"✓ {text}" : text;
+        string sink = Mark(Sink, "יורד למטה, בנפרד"), hide = Mark(Hide, "נעלם מהרשימה"), keep = Mark(Keep, "נשאר במקומו");
+        const string clear = "נקה את כל הסימונים";
+
+        var choice = await Prompts.ChooseAsync("מה קורה למצרך שסימנו?", "סגור", new[] { sink, hide, keep, clear });
+        if (choice == sink) BoughtMode = Sink;
+        else if (choice == hide) BoughtMode = Hide;
+        else if (choice == keep) BoughtMode = Keep;
+        else if (choice == clear) await ClearBoughtItemsAsync();
+    }
+
+    /// <summary>Moves the item to another category, and (when asked) remembers it for the product from now on.</summary>
+    [RelayCommand]
+    public async Task ChangeCategoryAsync(object itemObj)
+    {
+        if (itemObj is not SavedShoppingListItem item) return;
+        var options = AppConstants.ShoppingCategories.Where(c => c != item.Category).ToList();
+        if (await Prompts.ChooseAsync($"להעביר את '{item.Name}' ל...", "ביטול", options) is not { } category) return;
+
+        item.Category = category;
+        await SaveStoredAsync(item);
+        if (!IsEditingTemplateMode && CurrentShoppingList is { IsShared: true }) await PushToCloudAsync(item);
+        Rebuild();
+
+        if (await Application.Current.MainPage.DisplayAlert("קטגוריה", $"גם בפעם הבאה ש'{item.Name}' יתווסף?", "כן", "רק כאן"))
+            await RememberCategoryAsync(item.Name, item.Unit, category);
+    }
+
+    private async Task RememberCategoryAsync(string product, string unit, string category)
+    {
+        var known = (await _database.GetIngredientConversionsAsync()).FirstOrDefault(c => Hebrew.Key(c.Keyword) == Hebrew.Key(product));
+        if (known != null)
+        {
+            known.Category = category;
+            await _database.UpdateIngredientConversionAsync(known);
+            return;
+        }
+        await _database.AddIngredientConversionAsync(new Recipe_book.Models.Recipes.IngredientConversion
+        {
+            Keyword = product, BaseUnit = Units.Family(string.IsNullOrEmpty(unit) ? Units.None : unit), AmountPerCup = 0, Category = category,
+        });
+    }
+
+    /// <summary>Deletes the item and offers to bring it back for a few seconds.</summary>
+    [RelayCommand]
+    public async Task DeleteItemAsync(object itemObj)
+    {
+        if (itemObj is not SavedShoppingListItem item) return;
+        if (!IsEditingTemplateMode && CurrentShoppingList is { IsShared: true })
+        {
+            await Application.Current.MainPage.DisplayAlert("רשימה משותפת", "מחיקת מצרך ברשימה משותפת עדיין לא נתמכת.", "אישור");
+            return;
+        }
+
+        if (IsEditingTemplateMode)
+        {
+            var stored = (await _database.GetItemsForAbstractListAsync(CurrentAbstractTemplate.Id)).FirstOrDefault(i => i.Id == item.Id);
+            if (stored == null) return;
+            await _database.DeleteAbstractShoppingListItemAsync(stored);
+            _undoAction = async () => { stored.Id = 0; await _database.SaveAbstractShoppingListItemAsync(stored); };
+        }
+        else
+        {
+            await _database.DeleteShoppingListItemAsync(item);
+            _undoAction = async () => { item.Id = 0; await _database.SaveShoppingListItemAsync(item); };
+        }
+
+        _master.Remove(item);
+        Rebuild();
+        await ShowUndoAsync($"'{item.Name}' נמחק");
+    }
+
+    private async Task ShowUndoAsync(string text)
+    {
+        _undoTimer?.Cancel();
+        _undoTimer = new CancellationTokenSource();
+        var token = _undoTimer.Token;
+        UndoText = text;
+        IsUndoVisible = true;
+        try { await Task.Delay(5000, token); } catch (TaskCanceledException) { return; }
+        IsUndoVisible = false;
+        _undoAction = null;
+    }
+
+    [RelayCommand]
+    public async Task UndoDeleteAsync()
+    {
+        _undoTimer?.Cancel();
+        IsUndoVisible = false;
+        if (_undoAction == null) return;
+        var restore = _undoAction;
+        _undoAction = null;
+        await restore();
+        await GenerateListAsync();
+    }
+
+    /// <summary>Saves a change of an item to where it lives: the list, or the template it was mapped from.</summary>
+    private async Task SaveStoredAsync(SavedShoppingListItem item)
+    {
+        if (!IsEditingTemplateMode) { await _database.SaveShoppingListItemAsync(item); return; }
+        var stored = (await _database.GetItemsForAbstractListAsync(CurrentAbstractTemplate.Id)).FirstOrDefault(i => i.Id == item.Id);
+        if (stored == null) return;
+        (stored.Category, stored.Note) = (item.Category, item.Note);
+        await _database.SaveAbstractShoppingListItemAsync(stored);
+    }
+
+    #endregion
+    //------------------------------
+
+
     
     [RelayCommand]
     public async Task SwitchListAsync(SavedShoppingList selectedList)
@@ -190,7 +384,7 @@ public partial class ShoppingListViewModel : ObservableObject
                 await _database.SaveStaticShoppingListItemsAsync(CurrentShoppingList.Id, flatList);
 
                 // 2. Surgical UI Merge: Compare values and update existing objects
-                var allUiItems = GroupedShoppingItems.SelectMany(g => g).ToList();
+                var allUiItems = _master.ToList(); // every item of the list, also those a search or filter hides
 
                 foreach (var cloudItem in cloudItems)
                 {
@@ -264,31 +458,13 @@ public partial class ShoppingListViewModel : ObservableObject
                             }
                         };
 
-                        var targetGroup = GroupedShoppingItems.FirstOrDefault(g => g.CategoryName == c);
-                        if (targetGroup != null)
-                        {
-                            targetGroup.Add(newItem);
-                        }
-                        else
-                        {
-                            GroupedShoppingItems.Add(new ShoppingItemGroup(c, new[] { newItem }));
-                        }
+                        _master.Add(newItem);
                     }
                 }
 
                 // 3. Process deletions: items left in 'allUiItems' no longer exist in the cloud
-                foreach (var deletedItem in allUiItems)
-                {
-                    var group = GroupedShoppingItems.FirstOrDefault(g => g.CategoryName == deletedItem.Category);
-                    if (group != null)
-                    {
-                        group.Remove(deletedItem);
-                        if (group.Count == 0)
-                        {
-                            GroupedShoppingItems.Remove(group);
-                        }
-                    }
-                }
+                foreach (var deletedItem in allUiItems) _master.Remove(deletedItem);
+                Rebuild();
             }
             finally
             {
@@ -508,7 +684,7 @@ public partial class ShoppingListViewModel : ObservableObject
         if (item.Note != newNote)
         {
             item.Note = newNote; // the note belongs to this one item, so it is saved on its own and never part of a correction
-            await _database.SaveShoppingListItemAsync(item);
+            await SaveStoredAsync(item);
         }
 
         string oldPhrase = Corrections.Phrase(item);
@@ -617,6 +793,7 @@ public partial class ShoppingListViewModel : ObservableObject
     public async Task GenerateListAsync()
     {
         GroupedShoppingItems.Clear();
+        _master = new();
 
         if (IsEditingTemplateMode)
         {
@@ -643,44 +820,43 @@ public partial class ShoppingListViewModel : ObservableObject
                 return item;
             }).ToList();
 
-            var grouped = mappedItems.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => AppConstants.CategoryRank(g.CategoryName));
-            foreach (var group in grouped) GroupedShoppingItems.Add(group);
+            _master = mappedItems;
+            Rebuild();
             return;
         }
 
         if (CurrentShoppingList == null || CurrentShoppingList.Id == -1) return;
         var items = await _database.GetItemsForShoppingListAsync(CurrentShoppingList.Id);
-        var aggregatedGrouped = items.GroupBy(x => x.Category).Select(g => new ShoppingItemGroup(g.Key, g)).OrderBy(g => AppConstants.CategoryRank(g.CategoryName));
+        _master = items;
 
-        foreach (var group in aggregatedGrouped)
+        foreach (var item in items)
         {
-            foreach (var item in group)
+            item.PropertyChanged += async (s, e) =>
             {
-                item.PropertyChanged += async (s, e) =>
+                if (e.PropertyName == nameof(SavedShoppingListItem.IsBought))
                 {
-                    if (e.PropertyName == nameof(SavedShoppingListItem.IsBought))
-                    {
-                        await _database.SaveShoppingListItemAsync(item);
+                    await _database.SaveShoppingListItemAsync(item);
 
-                        if (!_isSyncingFromCloud && CurrentShoppingList.IsShared)
+                    if (!_isSyncingFromCloud && CurrentShoppingList.IsShared)
+                    {
+                        var firestore = new FirestoreService();
+                        var dto = new SharedCloudItemDto
                         {
-                            var firestore = new FirestoreService();
-                            var dto = new SharedCloudItemDto
-                            {
-                                DocumentId = item.Name.Replace("/", "_"),
-                                N = item.Name,
-                                Q = item.Quantity,
-                                U = item.Unit,
-                                C = item.Category,
-                                IsBought = item.IsBought
-                            };
-                            await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
-                        }
+                            DocumentId = item.Name.Replace("/", "_"),
+                            N = item.Name,
+                            Q = item.Quantity,
+                            U = item.Unit,
+                            C = item.Category,
+                            IsBought = item.IsBought
+                        };
+                        await firestore.UpdateSharedListItemAsync(CurrentShoppingList.CloudId, dto);
                     }
-                };
-            }
-            GroupedShoppingItems.Add(group);
+
+                    if (BoughtMode != Keep) { await Task.Delay(300); Rebuild(); } // a short pause, so the tick is seen before the item moves
+                }
+            };
         }
+        Rebuild();
     }
 
     [RelayCommand]

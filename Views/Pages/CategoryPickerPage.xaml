@@ -4,30 +4,30 @@
              x:Class="Recipe_book.Views.Pages.CategoryPickerPage"
              Shell.NavBarIsVisible="False"
              FlowDirection="RightToLeft"
-             BackgroundColor="#F5F5F5">
+             BackgroundColor="{StaticResource PageBackground}">
 
     <Grid RowDefinitions="Auto, *, Auto" Padding="16,40,16,16" RowSpacing="14">
 
         <VerticalStackLayout Grid.Row="0" Spacing="4">
-            <Label x:Name="TitleLabel" FontSize="20" FontAttributes="Bold" TextColor="Black" HorizontalTextAlignment="Center" />
-            <Label Text="בוחרים פעם אחת, והבחירה נשמרת להבא" FontSize="13" TextColor="#8A8A8A" HorizontalTextAlignment="Center" />
+            <Label x:Name="TitleLabel" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Black}" HorizontalTextAlignment="Center" />
+            <Label Text="בוחרים פעם אחת, והבחירה נשמרת להבא" FontSize="13" TextColor="{StaticResource NoteText}" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="10">
                 <VerticalStackLayout x:Name="SuggestionsBox" Spacing="6">
-                    <Label Text="נראה שזה שייך ל..." FontSize="14" TextColor="#4a5a29" FontAttributes="Bold" />
+                    <Label Text="נראה שזה שייך ל..." FontSize="14" TextColor="{StaticResource Tertiary}" FontAttributes="Bold" />
                     <FlexLayout x:Name="SuggestionsLayout" Wrap="Wrap" />
                 </VerticalStackLayout>
 
-                <Label x:Name="AllLabel" Text="כל המחלקות" FontSize="14" TextColor="#8A8A8A" FontAttributes="Bold" />
+                <Label x:Name="AllLabel" Text="כל המחלקות" FontSize="14" TextColor="{StaticResource NoteText}" FontAttributes="Bold" />
                 <FlexLayout x:Name="AllLayout" Wrap="Wrap" />
             </VerticalStackLayout>
         </ScrollView>
 
         <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="10">
-            <Button Grid.Column="0" Text="דלג, שים ב'כללי'" Clicked="OnSkipClicked" BackgroundColor="White" TextColor="Black" BorderColor="#E0E0E0" BorderWidth="1" CornerRadius="22" />
-            <Button Grid.Column="1" Text="ביטול" Clicked="OnCancelClicked" BackgroundColor="Transparent" TextColor="#8A8A8A" CornerRadius="22" />
+            <Button Grid.Column="0" Text="דלג, שים ב'כללי'" Clicked="OnSkipClicked" BackgroundColor="{StaticResource White}" TextColor="{StaticResource Black}" BorderColor="{StaticResource FieldBorder}" BorderWidth="1" CornerRadius="22" />
+            <Button Grid.Column="1" Text="ביטול" Clicked="OnCancelClicked" BackgroundColor="Transparent" TextColor="{StaticResource NoteText}" CornerRadius="22" />
         </Grid>
     </Grid>
 </ContentPage>

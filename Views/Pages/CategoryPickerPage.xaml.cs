@@ -6,6 +6,9 @@ namespace Recipe_book.Views.Pages;
 /// <summary>Asks which category a new product belongs to: the likely ones first, then every category as a tap-able tile. Use <see cref="Prompts.ChooseCategoryAsync"/>.</summary>
 public partial class CategoryPickerPage : ContentPage
 {
+    /// <summary>Every colour comes from Resources/Styles/Colors.xaml.</summary>
+    private static Color Palette(string key) => Application.Current!.Resources.TryGetValue(key, out var color) ? (Color)color : Colors.Magenta; // magenta = a key missing from Colors.xaml
+
     static readonly Dictionary<string, string> Icons = new()
     {
         ["ירקות ופירות"] = "🥬", ["לחם ומאפים"] = "🍞", ["חלב וביצים"] = "🥛", ["בשר, עוף ודגים"] = "🥩", ["שימורים ורטבים"] = "🥫",
@@ -33,10 +36,10 @@ public partial class CategoryPickerPage : ContentPage
         {
             Margin = 3, Padding = new Thickness(6, 8), HeightRequest = 76, // one fixed height: the icon on top, the name (up to two lines) below
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
-            Stroke = highlighted ? Color.FromArgb("#4a5a29") : Color.FromArgb("#E0E0E0"),
+            Stroke = highlighted ? Palette("Tertiary") : Palette("FieldBorder"),
             StrokeThickness = highlighted ? 2 : 1,
-            BackgroundColor = Colors.White,
-            Content = new Label { Text = $"{Icons.GetValueOrDefault(category, "📦")}\n{category}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap, TextColor = Colors.Black, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center },
+            BackgroundColor = Palette("White"),
+            Content = new Label { Text = $"{Icons.GetValueOrDefault(category, "📦")}\n{category}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap, TextColor = Palette("Black"), HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center },
         };
         FlexLayout.SetBasis(tile, new FlexBasis(0.47f, isRelative: true));
         FlexLayout.SetGrow(tile, 1);

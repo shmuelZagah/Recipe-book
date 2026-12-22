@@ -47,4 +47,22 @@
     <Color x:Key="PrimaryBarBall">#ec7c7c</Color>
     <Color x:Key="PrimaryBarDarkBall">#d65759</Color>
     <Color x:Key="BarNavigation">#fed4c3</Color>
+    <!-- Shopping list, category picker and quick-add bar -->
+    <Color x:Key="PageBackground">#F5F5F5</Color>
+    <Color x:Key="CardBorder">#EEEEEE</Color>
+    <Color x:Key="ModalBorder">#E8E8E8</Color>
+    <Color x:Key="FieldBorder">#E0E0E0</Color>
+    <Color x:Key="BarBorder">#9E9E9E</Color>
+    <Color x:Key="BarPlusBackground">#E4E4E4</Color>
+    <Color x:Key="ButtonNeutral">#F0F0F0</Color>
+    <Color x:Key="NoteText">#8A8A8A</Color>
+    <Color x:Key="FilterText">#5F5F5F</Color>
+    <Color x:Key="TextMuted">Gray</Color>
+    <Color x:Key="TextFaint">LightGray</Color>
+    <Color x:Key="SwipeEdit">#E3EAD0</Color>
+    <Color x:Key="SwipeCategory">#6B7F3A</Color>
+    <Color x:Key="SwipeDelete">#F4B6B2</Color>
+    <Color x:Key="UndoBar">#333333</Color>
+    <Color x:Key="UndoAction">#B9D58A</Color>
+    <Color x:Key="OverlayShade">#99000000</Color>
 </ResourceDictionary>

@@ -9,28 +9,40 @@
              x:Name="HomePageRoot"
              FlowDirection="RightToLeft">
 
-    <Grid BackgroundColor="Transparent">
+    <Grid BackgroundColor="{StaticResource RoleBackground}">
         <Grid RowDefinitions="Auto, *">
-            
-            <Grid x:Name="SearchArea" Grid.Row="0" ColumnDefinitions=" * , Auto" Margin="15,15,20,10" ColumnSpacing="5">
 
+            <!-- Top bar: profile (right), search in the middle, "suggest a meal" dice (left) -->
+            <Grid x:Name="SearchArea" Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="15,15,20,10" ColumnSpacing="5">
+
+                <!-- TODO: bind Command to the profile page when it exists -->
+                <ImageButton Grid.Column="0"
+                             Source="profile_icon.svg"
+                             WidthRequest="44"
+                             HeightRequest="44"
+                             Padding="9"
+                             CornerRadius="14"
+                             BackgroundColor="{StaticResource RoleSurfaceAlt}"
+                             VerticalOptions="Center" />
 
                 <controls:SearchBarControl x:Name="MainSearchBar"
-                                           Grid.Column="0" 
-                                           SearchText="{Binding SearchQuery}" 
-                                           PlaceholderText="חפש מתכון..." 
+                                           Grid.Column="1"
+                                           SearchText="{Binding SearchQuery}"
+                                           PlaceholderText="חפש מתכון..."
                                            VerticalOptions="Center" />
 
-                <ImageButton Grid.Column="1"
-                             Source="settings_icon.svg" 
-                             WidthRequest="30" 
-                             HeightRequest="30"
+                <!-- TODO: bind Command to a random-meal command -->
+                <ImageButton Grid.Column="2"
+                             Source="dice_five_icon.svg"
+                             WidthRequest="44"
+                             HeightRequest="44"
+                             Padding="9"
                              BackgroundColor="Transparent"
                              VerticalOptions="Center" />
             </Grid>
 
             <ScrollView x:Name="MainScroll" Grid.Row="1">
-                <VerticalStackLayout Padding="20,0,20,20" Spacing="20">
+                <VerticalStackLayout Padding="20,0,20,90" Spacing="20">
 
                     <VerticalStackLayout IsVisible="{Binding IsSearching}" Spacing="10">
                         <Label Text="תוצאות חיפוש" FontAttributes="Bold" FontSize="18"/>
@@ -55,46 +67,39 @@
                         </CollectionView>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout IsVisible="{Binding IsSearching, Converter={StaticResource BoolToVis}, ConverterParameter='Invert'}" Spacing="25">
+                    <VerticalStackLayout IsVisible="{Binding IsSearching, Converter={StaticResource BoolToVis}, ConverterParameter='Invert'}" Spacing="20">
 
                         <controls:DailyMealsControl x:Name="MealsControl" Margin="-20,0,-20,0" />
 
-                        <VerticalStackLayout Spacing="10">
-                            <Label Text="אולי הגיע הזמן להכין?" FontAttributes="Bold" FontSize="18"/>
-                            <CollectionView x:Name="SuggestionsList" ItemsSource="{Binding DidntUsedForLongTime}" HeightRequest="150">
-                                <CollectionView.ItemsLayout>
-                                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10"/>
-                                </CollectionView.ItemsLayout>
-                                <CollectionView.ItemTemplate>
-                                    <DataTemplate x:DataType="models:Recipe">
-
-                                        <controls:RecipeCardControl WidthRequest="{Binding Width, Source={x:Reference HomePageRoot}, Converter={StaticResource ScreenRatioConverter}, ConverterParameter='0.85'}"
-                                                                    RecipeName="{Binding Title}" 
-                                                                    RecipeImage="{Binding DisplayImage}"
-                                                                    RecipeDescription="{Binding Description}"
-                                                                    RecipeRating="{Binding Rating}"
-                                                                    RecipePrepTime="{Binding PrepTime}" 
-                                                                    RecipeServings="{Binding Servings}">
-
-                                            <controls:RecipeCardControl.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=OpenRecipeCommand}" CommandParameter="{Binding .}"/>
-                                            </controls:RecipeCardControl.GestureRecognizers>
-                                        </controls:RecipeCardControl>
-
-                                    </DataTemplate>
-                                </CollectionView.ItemTemplate>
-                            </CollectionView>
-                        </VerticalStackLayout>
+                        <!-- Every suggestion row is the same control; add a row = add one block like this -->
+                        <controls:RecipeRowControl x:Name="SuggestionsList"
+                                                   Title="אולי הגיע הזמן להכין?"
+                                                   ItemsSource="{Binding DidntUsedForLongTime}">
+                            <controls:RecipeRowControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:Recipe">
+                                    <controls:RecipeTileControl RecipeName="{Binding Title}"
+                                                                RecipeImage="{Binding DisplayImage}"
+                                                                RecipeRating="{Binding Rating}"
+                                                                RecipePrepTime="{Binding PrepTime}"
+                                                                RecipeServings="{Binding Servings}"
+                                                                Caption="{Binding LastCookedDate, Converter={StaticResource TimeAgoConverter}}">
+                                        <controls:RecipeTileControl.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=OpenRecipeCommand}" CommandParameter="{Binding .}"/>
+                                        </controls:RecipeTileControl.GestureRecognizers>
+                                    </controls:RecipeTileControl>
+                                </DataTemplate>
+                            </controls:RecipeRowControl.ItemTemplate>
+                        </controls:RecipeRowControl>
 
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </ScrollView>
 
-            <controls:FloatingActionControl 
+            <controls:FloatingActionControl
                     Grid.Row="1"
-                    IconSource="recipe_plus_icon.svg" 
-                    ButtonColor="{StaticResource Primary}"
-                    TextColor="White"
+                    IconSource="recipe_plus_icon.svg"
+                    ButtonColor="{StaticResource RolePrimary}"
+                    TextColor="{StaticResource RoleOnPrimary}"
                     ButtonSize="50"
                     IconSize="28"
                     HorizontalOptions="End"
