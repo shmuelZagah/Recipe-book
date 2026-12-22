@@ -1,0 +1,27 @@
+using SQLite;
+
+namespace Recipe_book.Models.Recipes;
+
+/// <summary>Something to prepare ahead for a meal (e.g. "defrost the chicken"). Shows on the home page from AlertTime.</summary>
+public class MealPrepTask
+{
+    [PrimaryKey, AutoIncrement]
+    public int Id { get; set; }
+
+    /// <summary>The day of the meal.</summary>
+    [Indexed]
+    public DateTime Date { get; set; }
+
+    /// <summary>The meal group name (same value as ScheduledMeal.MealType).</summary>
+    public string MealType { get; set; }
+
+    public string Text { get; set; }
+
+    /// <summary>From this hour (on Date) the task appears on the home page.</summary>
+    public TimeSpan AlertTime { get; set; }
+
+    public bool IsDone { get; set; }
+
+    [Ignore] public string TimeText => AlertTime.ToString(@"hh\:mm");
+    [Ignore] public string Caption => $"{MealType} · {TimeText}";
+}

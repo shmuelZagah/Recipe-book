@@ -136,6 +136,11 @@ public partial class SelectRecipeViewModel : ObservableObject
         };
 
         await _database.SaveScheduledMealAsync(meal);
+
+        // Wait here (on the picker page) until the home page has refreshed its cards, so it is ready when we return.
+        try { await WeakReferenceMessenger.Default.Send(new ScheduleRefreshRequest()); }
+        catch (InvalidOperationException) { /* the home page is not alive: nothing to wait for */ }
+
         WeakReferenceMessenger.Default.Send("ScheduleChanged");
         await Shell.Current.GoToAsync("..");
     }

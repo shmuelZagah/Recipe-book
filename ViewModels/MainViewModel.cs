@@ -44,15 +44,22 @@ public partial class MainViewModel : ObservableObject
 
         WeakReferenceMessenger.Default.Register<string>(this, async (r, m) =>
         {
-            if (m == "RecipesChanged")
+            if (m == "RecipesChanged" || m == "RefreshRecipes")
             {
                 await LoadRecipesCommand.ExecuteAsync(null);
             }
-            else if (m == "ScheduleChanged")
+            else if (m == "ScheduleChanged" || m == "MealDoneChanged")
             {
                 await LoadTodayScheduleAsync();
             }
+            else if (m == "PrepTasksChanged")
+            {
+                await LoadDuePrepTasksAsync();
+            }
         });
+
+        // The recipe picker waits for this reply, so the wait happens on the picker page and not on the home page.
+        WeakReferenceMessenger.Default.Register<ScheduleRefreshRequest>(this, (r, m) => m.Reply(RefreshTodayAsync()));
     }
 
     //--------------
@@ -81,11 +88,15 @@ public partial class MainViewModel : ObservableObject
 
     private async Task LoadTodayScheduleAsync()
     {
-        TodayMeals.Clear();
         DateTime today = DateTime.Today;
 
-        var customCategories = await _database.GetMealCategoriesAsync(today);
-        var mealsToday = await _database.GetScheduledMealsAsync(today, today.AddDays(1));
+        // The two queries are independent: run them together.
+        var categoriesTask = _database.GetMealCategoriesAsync(today);
+        var mealsTask = _database.GetScheduledMealsAsync(today, today.AddDays(1));
+        await Task.WhenAll(categoriesTask, mealsTask);
+
+        var customCategories = categoriesTask.Result;
+        var mealsToday = mealsTask.Result.Where(m => m.Date.Date == today).ToList();
 
         List<MealGroup> groups = new();
 
@@ -103,9 +114,16 @@ public partial class MainViewModel : ObservableObject
             groups.Add(new MealGroup { GroupName = "ערב", Date = today, IsExpanded = true });
         }
 
-        foreach (var scheduledMeal in mealsToday.Where(m => m.Date.Date == today))
+        // Recipes are already in memory: no database query per dish.
+        var recipesById = (_allRecipesCache ?? new List<Recipe>())
+            .GroupBy(r => r.Id)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        foreach (var scheduledMeal in mealsToday)
         {
-            var fullRecipe = await _database.GetRecipeAsync(scheduledMeal.RecipeId);
+            if (!recipesById.TryGetValue(scheduledMeal.RecipeId, out var fullRecipe))
+                fullRecipe = await _database.GetRecipeAsync(scheduledMeal.RecipeId);
+
             if (fullRecipe != null)
             {
                 var targetGroup = groups.FirstOrDefault(g => g.GroupName == scheduledMeal.MealType);
@@ -123,11 +141,25 @@ public partial class MainViewModel : ObservableObject
             }
         }
 
-        foreach (var g in groups)
+        // Finished meals stay hidden. If nothing visible changed, leave the cards alone (no flicker).
+        var visible = groups.Where(g => !g.IsFinished).ToList();
+        if (Signature(visible) != Signature(TodayMeals))
         {
-            TodayMeals.Add(g);
+            TodayMeals.Clear();
+            foreach (var g in visible)
+            {
+                TodayMeals.Add(g);
+            }
         }
+
+        await LoadDuePrepTasksAsync();
     }
+
+    /// <summary>Describes what the cards show, so an unchanged reload can be skipped.</summary>
+    private static string Signature(IEnumerable<MealGroup> groups) =>
+        string.Join("|", groups.Select(g => $"{g.GroupName}@{g.TimeText}:" +
+            string.Join(",", g.Meals.Select(m =>
+                $"{m.MealRecord.Id}{(m.IsDone ? 'd' : 'n')}{m.RecipeDetails.Title}{m.RecipeDetails.PrepTime}{m.RecipeDetails.DisplayImage}"))));
 
     #endregion
     //--------------

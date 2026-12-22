@@ -2,92 +2,151 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Recipe_book.ViewModels"
+             xmlns:controls="clr-namespace:Recipe_book.Views.Items"
              x:Class="Recipe_book.Views.Items.DailyMealsControl"
              FlowDirection="RightToLeft">
 
-    <ScrollView x:Name="CarouselScroll"
-                Orientation="Horizontal"
-                HorizontalScrollBarVisibility="Never"
-                Scrolled="OnScroll"
-                FlowDirection="RightToLeft">
+    <VerticalStackLayout Spacing="0">
 
-        <HorizontalStackLayout x:Name="CardsContainer"
-                               BindableLayout.ItemsSource="{Binding TodayMeals}"
-                               Spacing="15">
+        <ScrollView x:Name="CarouselScroll"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    Scrolled="OnScroll"
+                    FlowDirection="RightToLeft">
 
-            <BindableLayout.ItemTemplate>
-                <DataTemplate x:DataType="vm:MealGroup">
+            <HorizontalStackLayout x:Name="CardsContainer"
+                                   BindableLayout.ItemsSource="{Binding TodayMeals}"
+                                   Spacing="15">
 
-                    <!-- Width 280 must match cardWidth in DailyMealsControl.xaml.cs -->
-                    <ContentView WidthRequest="280" Padding="10,0">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MealGroup">
 
-                        <Border Style="{StaticResource CardBorderStyle}"
-                                HeightRequest="360"
-                                VerticalOptions="Center"
-                                Padding="14,20,14,14">
+                        <!-- Width 310 must match CardWidth in DailyMealsControl.xaml.cs -->
+                        <ContentView WidthRequest="310" Padding="10,0">
 
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=GoToScheduleCommand}" CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
+                            <Border Style="{StaticResource CardBorderStyle}"
+                                    HeightRequest="400"
+                                    VerticalOptions="Center"
+                                    Padding="14,10,14,14">
 
-                            <Grid RowDefinitions="Auto, *">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=GoToScheduleCommand}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
 
-                                <VerticalStackLayout Grid.Row="0" Spacing="2" Margin="0,0,0,14">
-                                    <Label Text="{Binding GroupName}"
-                                           FontFamily="RubikBold"
-                                           FontSize="22"
-                                           TextColor="{StaticResource RoleText}"
-                                           HorizontalOptions="Center"/>
+                                <Grid RowDefinitions="Auto, *, Auto" RowSpacing="10">
 
-                                    <!-- TODO: bind to the meal time once the schedule stores it -->
-                                    <Label Text="12:00"
-                                           FontFamily="RubikRegular"
-                                           FontSize="15"
-                                           TextColor="{StaticResource RoleTextSecondary}"
-                                           HorizontalOptions="Center"/>
-                                </VerticalStackLayout>
+                                    <!-- Header: name + time in the middle, "add recipe" on the left once the meal has dishes -->
+                                    <Grid Grid.Row="0" ColumnDefinitions="44, *, 44">
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding GroupName}"
+                                                   FontFamily="RubikBold"
+                                                   FontSize="22"
+                                                   TextColor="{StaticResource RoleText}"
+                                                   HorizontalOptions="Center"/>
 
-                                <ScrollView Grid.Row="1">
-                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}" Spacing="8">
+                                            <Label Text="{Binding TimeText}"
+                                                   FontFamily="RubikRegular"
+                                                   FontSize="15"
+                                                   TextColor="{StaticResource RoleTextSecondary}"
+                                                   HorizontalOptions="Center"/>
+                                        </VerticalStackLayout>
 
-                                        <BindableLayout.EmptyView>
-                                            <Label Text="אין מתכונים בארוחה זו"
-                                                   Style="{StaticResource SecondaryText}"
-                                                   FontSize="14"
-                                                   HorizontalOptions="Center"
-                                                   Margin="0,10,0,0"/>
-                                        </BindableLayout.EmptyView>
+                                        <ImageButton Grid.Column="2"
+                                                     Source="add_icon.svg"
+                                                     WidthRequest="44" HeightRequest="44" Padding="10"
+                                                     BackgroundColor="Transparent"
+                                                     IsVisible="{Binding HasMeals}"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
+                                                     CommandParameter="{Binding .}"/>
+                                    </Grid>
 
-                                        <BindableLayout.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:ScheduledMealDisplay">
-                                                <Grid ColumnDefinitions="48, *" ColumnSpacing="12" HeightRequest="48">
+                                    <ScrollView Grid.Row="1" IsVisible="{Binding HasMeals}">
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}" Spacing="10">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ScheduledMealDisplay">
 
-                                                    <Border Grid.Column="0"
-                                                            StrokeShape="RoundRectangle 12"
-                                                            StrokeThickness="0"
-                                                            BackgroundColor="{StaticResource RoleSurfaceAlt}">
-                                                        <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
+                                                    <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="8">
+                                                        <Border.Triggers>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding IsDone}" Value="True">
+                                                                <Setter Property="Opacity" Value="0.45"/>
+                                                            </DataTrigger>
+                                                        </Border.Triggers>
+
+                                                        <Grid ColumnDefinitions="56, *, 44" ColumnSpacing="12" HeightRequest="56">
+
+                                                            <Border Grid.Column="0"
+                                                                    StrokeShape="RoundRectangle 12"
+                                                                    StrokeThickness="0"
+                                                                    BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                                                <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
+                                                            </Border>
+
+                                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                                                <Label Text="{Binding RecipeDetails.Title}"
+                                                                       FontFamily="RubikBold"
+                                                                       FontSize="16"
+                                                                       TextColor="{StaticResource RoleText}"
+                                                                       LineBreakMode="TailTruncation"/>
+                                                                <Label Text="{Binding RecipeDetails.PrepTime}"
+                                                                       Style="{StaticResource SecondaryText}"
+                                                                       IsVisible="{Binding HasPrepTime}"/>
+                                                            </VerticalStackLayout>
+
+                                                            <controls:TickBoxControl Grid.Column="2"
+                                                                                     IsChecked="{Binding IsDone}"
+                                                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleMealDoneCommand}"
+                                                                                     CommandParameter="{Binding .}"/>
+                                                        </Grid>
                                                     </Border>
 
-                                                    <Label Grid.Column="1"
-                                                           Text="{Binding RecipeDetails.Title}"
-                                                           FontFamily="RubikBold"
-                                                           FontSize="16"
-                                                           TextColor="{StaticResource RoleText}"
-                                                           VerticalOptions="Center"
-                                                           LineBreakMode="TailTruncation"/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </BindableLayout.ItemTemplate>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+                                    </ScrollView>
 
+                                    <!-- Empty meal -->
+                                    <VerticalStackLayout Grid.Row="1" Spacing="12" VerticalOptions="Center" IsVisible="{Binding IsEmpty}">
+                                        <Label Text="אין מתכונים בארוחה זו"
+                                               Style="{StaticResource SecondaryText}"
+                                               FontSize="14"
+                                               HorizontalOptions="Center"/>
+                                        <Button Text="הוספת מתכון"
+                                                Style="{StaticResource SecondaryButton}"
+                                                HorizontalOptions="Center"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
+                                                CommandParameter="{Binding .}"/>
                                     </VerticalStackLayout>
-                                </ScrollView>
 
-                            </Grid>
-                        </Border>
-                    </ContentView>
+                                    <Button Grid.Row="2"
+                                            Text="סיימתי את הארוחה"
+                                            Style="{StaticResource PrimaryButton}"
+                                            IsVisible="{Binding HasMeals}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=CompleteMealCommand}"
+                                            CommandParameter="{Binding .}"/>
+
+                                </Grid>
+                            </Border>
+                        </ContentView>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Page dots: which meal card is in front -->
+        <HorizontalStackLayout x:Name="DotsContainer"
+                               HorizontalOptions="Center"
+                               Spacing="6"
+                               Margin="0,0,0,4"
+                               BindableLayout.ItemsSource="{Binding TodayMeals}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="vm:MealGroup">
+                    <Border WidthRequest="7" HeightRequest="7"
+                            StrokeShape="RoundRectangle 4"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource RoleOutline}"/>
                 </DataTemplate>
             </BindableLayout.ItemTemplate>
         </HorizontalStackLayout>
-    </ScrollView>
+
+    </VerticalStackLayout>
 </ContentView>

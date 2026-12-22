@@ -1,4 +1,4 @@
-﻿using SQLite;
+using SQLite;
 using System;
 
 namespace Recipe_book.Models.Recipes;
@@ -17,4 +17,7 @@ public class ScheduledMeal
     public string MealType { get; set; }
 
     public int RecipeId { get; set; }
+
+    /// <summary>True once the user marked this dish as made.</summary>
+    public bool IsDone { get; set; }
 }

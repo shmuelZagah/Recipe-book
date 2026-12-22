@@ -2,12 +2,12 @@ using System.Globalization;
 
 namespace Recipe_book.Helpers.Converters;
 
-/// <summary>DateTime? to a short Hebrew "how long ago" text. Empty when the date is unknown.</summary>
+/// <summary>DateTime? to a short Hebrew "how long ago" text. "עוד לא הוכן" when there is no date.</summary>
 public class TimeAgoConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is not DateTime date) return string.Empty;
+        if (value is not DateTime date) return "עוד לא הוכן";
 
         int days = Math.Max(0, (int)(DateTime.Today - date.Date).TotalDays);
 

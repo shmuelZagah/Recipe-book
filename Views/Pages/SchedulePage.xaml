@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Recipe_book.ViewModels"
+             xmlns:controls="clr-namespace:Recipe_book.Views.Items"
              x:Class="Recipe_book.Views.Pages.SchedulePage"
              FlowDirection="RightToLeft">
 
@@ -124,7 +125,7 @@
                                         <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentView}}, Path=BindingContext.ToggleMealGroupCommand}" CommandParameter="{Binding .}"/>
                                     </Border.GestureRecognizers>
 
-                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                    <Grid ColumnDefinitions="Auto, Auto, *, Auto">
                                         <Image Grid.Column="0" Source="caret_down_icon.svg" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" Margin="0,0,10,0">
                                             <Image.Triggers>
                                                 <DataTrigger TargetType="Image" Binding="{Binding IsExpanded}" Value="True">
@@ -133,9 +134,26 @@
                                             </Image.Triggers>
                                         </Image>
 
-                                        <Label Grid.Column="1" Text="{Binding GroupName}" FontSize="18" FontAttributes="Bold" TextColor="#2B3A42" VerticalOptions="Center"/>
+                                        <!-- Meal done: tap to mark, tap again to cancel (all dishes return to "not done") -->
+                                        <controls:TickBoxControl Grid.Column="1" Margin="-6,-10,0,-10"
+                                                                 IsChecked="{Binding IsFinished}"
+                                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type ContentView}}, Path=BindingContext.ToggleGroupDoneCommand}"
+                                                                 CommandParameter="{Binding .}">
+                                            <controls:TickBoxControl.Triggers>
+                                                <DataTrigger TargetType="controls:TickBoxControl" Binding="{Binding Meals.Count}" Value="0">
+                                                    <Setter Property="IsVisible" Value="False"/>
+                                                </DataTrigger>
+                                            </controls:TickBoxControl.Triggers>
+                                        </controls:TickBoxControl>
 
-                                        <Button Grid.Column="2" Text="הוסף +" 
+                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="0">
+                                            <Label Text="{Binding GroupName}" FontSize="18" FontAttributes="Bold" TextColor="#2B3A42"/>
+                                            <TimePicker Time="{Binding Time}" Format="HH:mm" FontSize="13"
+                                                        TextColor="{StaticResource RoleTextSecondary}"
+                                                        HorizontalOptions="Start" Margin="-4,-6,0,-8"/>
+                                        </VerticalStackLayout>
+
+                                        <Button Grid.Column="3" Text="הוסף +" 
                                                 HeightRequest="32" CornerRadius="16" 
                                                 BackgroundColor="#F0F4F8" TextColor="{StaticResource Primary}" 
                                                 FontAttributes="Bold" FontSize="12" Padding="12,0"
@@ -172,6 +190,40 @@
                                             </Border>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                                <!-- What to prepare for this meal; from the alert hour it appears on the home page -->
+                                <VerticalStackLayout Margin="15,0,5,15" Spacing="6" IsVisible="{Binding IsExpanded}">
+                                    <Label Text="להכין מראש" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource RoleTextSecondary}"/>
+
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding PrepTasks}" Spacing="6">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 8" Padding="12,6">
+                                                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                                        <Label Grid.Column="0" Text="{Binding Text}" FontSize="14" TextColor="{StaticResource RoleText}" VerticalOptions="Center"/>
+                                                        <Label Grid.Column="1" Text="{Binding TimeText}" Style="{StaticResource SecondaryText}" VerticalOptions="Center"/>
+                                                        <ImageButton Grid.Column="2" Source="minus_icon.svg"
+                                                                     WidthRequest="20" HeightRequest="20"
+                                                                     BackgroundColor="Transparent"
+                                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentView}}, Path=BindingContext.RemovePrepTaskCommand}"
+                                                                     CommandParameter="{Binding .}"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+
+                                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6">
+                                        <Entry Grid.Column="0" Placeholder="מה צריך להכין?" Text="{Binding NewPrepText}" FontSize="14"
+                                               TextColor="{StaticResource RoleText}"/>
+                                        <TimePicker Grid.Column="1" Time="{Binding NewPrepTime}" Format="HH:mm" FontSize="14"
+                                                    TextColor="{StaticResource RoleTextSecondary}"/>
+                                        <Button Grid.Column="2" Text="הוסף" Style="{StaticResource SecondaryButton}"
+                                                HeightRequest="36" FontSize="13" Padding="14,0"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentView}}, Path=BindingContext.AddPrepTaskCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                    </Grid>
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
                         </DataTemplate>

@@ -1,36 +1,22 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Recipe_book.Views.Items"
              x:Class="Recipe_book.Views.Items.RecipeRowControl"
              x:Name="this">
 
     <VerticalStackLayout Spacing="4">
 
-        <Grid ColumnDefinitions="*, Auto" MinimumHeightRequest="44">
-            <Label Text="{Binding Title, Source={x:Reference this}}"
-                   Style="{StaticResource SectionTitle}"
-                   VerticalOptions="Center"/>
+        <controls:SectionHeaderControl Title="{Binding Title, Source={x:Reference this}}"
+                                       LinkText="הצג הכל"
+                                       LinkCommand="{Binding ShowAllCommand, Source={x:Reference this}}"/>
 
-            <Label Grid.Column="1"
-                   Text="הצג הכל"
-                   FontFamily="RubikRegular"
-                   FontSize="14"
-                   TextColor="{StaticResource RoleTextSecondary}"
-                   VerticalOptions="Center"
-                   IsVisible="{Binding HasShowAll, Source={x:Reference this}}">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding ShowAllCommand, Source={x:Reference this}}"/>
-                </Label.GestureRecognizers>
-            </Label>
-        </Grid>
-
-        <CollectionView ItemsSource="{Binding ItemsSource, Source={x:Reference this}}"
-                        ItemTemplate="{Binding ItemTemplate, Source={x:Reference this}}"
-                        HeightRequest="170">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12"/>
-            </CollectionView.ItemsLayout>
-        </CollectionView>
+        <!-- Row height follows the tallest tile (no fixed height, so no dead space under the cards) -->
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="12"
+                                   BindableLayout.ItemsSource="{Binding ItemsSource, Source={x:Reference this}}"
+                                   BindableLayout.ItemTemplate="{Binding ItemTemplate, Source={x:Reference this}}"/>
+        </ScrollView>
 
     </VerticalStackLayout>
 </ContentView>

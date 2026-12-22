@@ -18,17 +18,14 @@ public partial class RecipeRowControl : ContentView
     public static readonly BindableProperty ItemTemplateProperty =
         BindableProperty.Create(nameof(ItemTemplate), typeof(DataTemplate), typeof(RecipeRowControl), null);
 
-    // The link is shown only when a command is bound, so the row can ship before the "all" page exists.
+    // The "show all" link is shown only when a command is bound.
     public static readonly BindableProperty ShowAllCommandProperty =
-        BindableProperty.Create(nameof(ShowAllCommand), typeof(ICommand), typeof(RecipeRowControl), null,
-            propertyChanged: (b, _, _) => ((RecipeRowControl)b).OnPropertyChanged(nameof(HasShowAll)));
+        BindableProperty.Create(nameof(ShowAllCommand), typeof(ICommand), typeof(RecipeRowControl), null);
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public IEnumerable ItemsSource { get => (IEnumerable)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
     public DataTemplate ItemTemplate { get => (DataTemplate)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
     public ICommand ShowAllCommand { get => (ICommand)GetValue(ShowAllCommandProperty); set => SetValue(ShowAllCommandProperty, value); }
-
-    public bool HasShowAll => ShowAllCommand != null;
 
     public RecipeRowControl() => InitializeComponent();
 }

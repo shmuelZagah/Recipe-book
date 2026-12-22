@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Recipe_book.Views.Items.SectionHeaderControl"
+             x:Name="this">
+
+    <Grid ColumnDefinitions="*, Auto" MinimumHeightRequest="44">
+        <Label Text="{Binding Title, Source={x:Reference this}}"
+               Style="{StaticResource SectionTitle}"
+               VerticalOptions="Center"/>
+
+        <HorizontalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center"
+                               IsVisible="{Binding HasLink, Source={x:Reference this}}">
+            <Label Text="{Binding LinkText, Source={x:Reference this}}"
+                   FontFamily="RubikRegular"
+                   FontSize="14"
+                   TextColor="{StaticResource RoleTextSecondary}"
+                   VerticalOptions="Center"/>
+            <Image Source="caret_left_icon.svg" WidthRequest="16" HeightRequest="16" VerticalOptions="Center"/>
+            <HorizontalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding LinkCommand, Source={x:Reference this}}"/>
+            </HorizontalStackLayout.GestureRecognizers>
+        </HorizontalStackLayout>
+    </Grid>
+</ContentView>

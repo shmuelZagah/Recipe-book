@@ -69,11 +69,39 @@
 
                     <VerticalStackLayout IsVisible="{Binding IsSearching, Converter={StaticResource BoolToVis}, ConverterParameter='Invert'}" Spacing="20">
 
-                        <controls:DailyMealsControl x:Name="MealsControl" Margin="-20,0,-20,0" />
+                        <controls:SectionHeaderControl Title="הלו״ז להיום"
+                                                       LinkText="ללוז הארוחות"
+                                                       LinkCommand="{Binding GoToFullScheduleCommand}"/>
+
+                        <controls:DailyMealsControl x:Name="MealsControl" Margin="-20,-20,-20,0" />
+
+                        <!-- Prep ahead: tasks whose alert hour has arrived (hidden when there are none) -->
+                        <VerticalStackLayout IsVisible="{Binding HasDuePrepTasks}" Spacing="8">
+                            <controls:SectionHeaderControl Title="להכין מראש"/>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DuePrepTasks}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MealPrepTask">
+                                        <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="14,4,4,4">
+                                            <Grid ColumnDefinitions="*, 44" MinimumHeightRequest="52">
+                                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                                    <Label Text="{Binding Text}" FontFamily="RubikBold" FontSize="15" TextColor="{StaticResource RoleText}"/>
+                                                    <Label Text="{Binding Caption}" Style="{StaticResource SecondaryText}"/>
+                                                </VerticalStackLayout>
+                                                <controls:TickBoxControl Grid.Column="1"
+                                                                         IsChecked="{Binding IsDone}"
+                                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=CompletePrepTaskCommand}"
+                                                                         CommandParameter="{Binding .}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
 
                         <!-- Every suggestion row is the same control; add a row = add one block like this -->
                         <controls:RecipeRowControl x:Name="SuggestionsList"
                                                    Title="אולי הגיע הזמן להכין?"
+                                                   ShowAllCommand="{Binding ShowAllRecipesCommand}"
                                                    ItemsSource="{Binding DidntUsedForLongTime}">
                             <controls:RecipeRowControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:Recipe">

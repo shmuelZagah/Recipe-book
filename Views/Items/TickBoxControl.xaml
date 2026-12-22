@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Recipe_book.Views.Items.TickBoxControl"
+             x:Name="this">
+
+    <!-- 44x44 touch target around a thin, slightly rounded box (filled with the primary role when checked) -->
+    <Grid WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent">
+        <Border WidthRequest="24" HeightRequest="24"
+                StrokeShape="RoundRectangle 4"
+                StrokeThickness="1.5"
+                Stroke="{StaticResource RoleOutline}"
+                BackgroundColor="{StaticResource RoleSurface}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsChecked, Source={x:Reference this}}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource RolePrimary}"/>
+                    <Setter Property="Stroke" Value="{StaticResource RolePrimary}"/>
+                </DataTrigger>
+            </Border.Triggers>
+            <Image Source="check_on_primary_icon.svg" WidthRequest="16" HeightRequest="16"
+                   IsVisible="{Binding IsChecked, Source={x:Reference this}}"/>
+        </Border>
+
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding Command, Source={x:Reference this}}"
+                                  CommandParameter="{Binding CommandParameter, Source={x:Reference this}}"/>
+        </Grid.GestureRecognizers>
+    </Grid>
+</ContentView>

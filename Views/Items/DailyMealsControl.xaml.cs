@@ -1,11 +1,16 @@
-﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls;
+using Recipe_book.ViewModels;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Recipe_book.Views.Items;
 
 public partial class DailyMealsControl : ContentView
 {
+    // Must match WidthRequest of the card in DailyMealsControl.xaml
+    private const double CardWidth = 310;
+
     private IDispatcherTimer _snapTimer;
     private bool _isSnapping;
     private bool _isLoaded;
@@ -29,7 +34,110 @@ public partial class DailyMealsControl : ContentView
         _snapTimer.Interval = TimeSpan.FromMilliseconds(250);
         _snapTimer.Tick += OnSnapTimerTick;
 
+        // Re-center and refresh the dots whenever a card is added or removed
+        CardsContainer.ChildAdded += (_, _) => Dispatcher.Dispatch(OnCardsChanged);
+        CardsContainer.ChildRemoved += (_, _) => Dispatcher.Dispatch(OnCardsChanged);
+        DotsContainer.ChildAdded += (_, _) => UpdateDots();
+        DotsContainer.ChildRemoved += (_, _) => UpdateDots();
+
         UpdateCardsEffect();
+    }
+
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+
+        // The view model asks this control to play the exit animation before it removes a finished card
+        if (BindingContext is MainViewModel vm)
+            vm.AnimateMealRemoval = PlayRemoveAsync;
+    }
+
+    /// <summary>"Meal done" effect: a small pop, then the card shrinks, floats up and fades out.</summary>
+    public async Task PlayRemoveAsync(MealGroup group)
+    {
+        var cards = CardsContainer.Children.OfType<VisualElement>().ToList();
+        var card = cards.FirstOrDefault(c => c.BindingContext == group);
+        if (card == null) return;
+
+        // Who comes in next: the card on the left (a later meal) slides in from the left;
+        // if this was the last one, the previous card slides in from the right.
+        int index = cards.IndexOf(card);
+        if (cards.Count > 1)
+            _pendingEntrance = index < cards.Count - 1 ? (index, -1) : (index - 1, 1);
+
+        await card.ScaleTo(card.Scale * 1.06, 120, Easing.CubicOut);
+        await Task.WhenAll(
+            card.ScaleTo(0.6, 300, Easing.CubicIn),
+            card.FadeTo(0, 300, Easing.CubicIn),
+            card.TranslateTo(0, -40, 300, Easing.CubicIn));
+    }
+
+    private (int Index, int Direction)? _pendingEntrance;
+
+    private void OnCardsChanged()
+    {
+        UpdateCardsEffect();
+
+        if (_pendingEntrance is { } entrance)
+        {
+            _pendingEntrance = null;
+            _ = EnterCardAsync(entrance.Index, entrance.Direction);
+            return;
+        }
+
+        _snapTimer?.Stop();
+        _snapTimer?.Start();
+    }
+
+    /// <summary>Brings the card to the center and slides it in from the side (direction -1 = from the left).</summary>
+    private async Task EnterCardAsync(int index, int direction)
+    {
+        await Task.Delay(40); // let the layout settle after the removal
+
+        var cards = CardsContainer.Children.OfType<VisualElement>().ToList();
+        if (cards.Count == 0) return;
+
+        index = Math.Clamp(index, 0, cards.Count - 1);
+        double scrollMax = CarouselScroll.ContentSize.Width - CarouselScroll.Width;
+        if (cards.Count > 1 && scrollMax > 0)
+        {
+            double percent = 1.0 - (double)index / (cards.Count - 1);
+            await CarouselScroll.ScrollToAsync(percent * scrollMax, 0, false);
+        }
+
+        var card = cards[index];
+        card.TranslationX = direction * 160;
+        await card.TranslateTo(0, 0, 420, Easing.CubicOut);
+    }
+
+    private void UpdateDots()
+    {
+        int count = DotsContainer.Children.Count;
+        DotsContainer.IsVisible = count > 1;
+
+        int active = ActiveIndex();
+        Application.Current.Resources.TryGetValue("RolePrimary", out var primary);
+        Application.Current.Resources.TryGetValue("RoleOutline", out var outline);
+
+        int i = 0;
+        foreach (var child in DotsContainer.Children.OfType<VisualElement>())
+        {
+            bool isActive = i == active;
+            child.WidthRequest = isActive ? 18 : 7;
+            child.BackgroundColor = (isActive ? primary : outline) as Color;
+            i++;
+        }
+    }
+
+    private int ActiveIndex()
+    {
+        int count = CardsContainer.Children.Count;
+        double scrollMax = CarouselScroll.ContentSize.Width - CarouselScroll.Width;
+
+        if (count <= 1 || scrollMax <= 0) return 0;
+
+        double scrollX = Math.Clamp(CarouselScroll.ScrollX, 0, scrollMax);
+        return (int)Math.Round((1.0 - scrollX / scrollMax) * (count - 1));
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -38,11 +146,9 @@ public partial class DailyMealsControl : ContentView
 
         if (width > 0)
         {
-            double cardWidth = 280; // This must match the XAML WidthRequest="280"
-
             // Calculate dynamic padding to ensure the first and last cards 
             // can reach the exact center of the screen
-            double sidePadding = (width - cardWidth) / 2;
+            double sidePadding = (width - CardWidth) / 2;
             if (sidePadding < 0) sidePadding = 0;
 
             CardsContainer.Padding = new Thickness(sidePadding, 20, sidePadding, 30);
@@ -82,6 +188,8 @@ public partial class DailyMealsControl : ContentView
 
     private void UpdateCardsEffect()
     {
+        UpdateDots();
+
         int count = CardsContainer.Children.Count;
 
         if (count == 0 || CarouselScroll.ContentSize.Width <= 0)
