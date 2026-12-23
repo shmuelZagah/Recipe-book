@@ -59,9 +59,9 @@ public partial class ShoppingListPage : ContentView, ISwipeAwarePage
 
     private const double DeleteDistance = 240; // the Threshold of the SwipeView in the XAML
 
-    private void OnEditSwiped(object sender, EventArgs e) => Vm.EditItemDisplayCommand.Execute(((SwipeItem)sender).BindingContext);
-    private void OnCategorySwiped(object sender, EventArgs e) => Vm.ChangeCategoryCommand.Execute(((SwipeItem)sender).BindingContext);
-    private void OnDeleteSwiped(object sender, EventArgs e) => Vm.DeleteItemCommand.Execute(((SwipeItem)sender).BindingContext);
+    private void OnEditSwiped(object sender, EventArgs e) => Vm.EditItemDisplayCommand.Execute(((BindableObject)sender).BindingContext);
+    private void OnCategorySwiped(object sender, EventArgs e) => Vm.ChangeCategoryCommand.Execute(((BindableObject)sender).BindingContext);
+    private void OnDeleteSwiped(object sender, EventArgs e) => Vm.DeleteItemCommand.Execute(((BindableObject)sender).BindingContext);
 
     // The card turns red step by step while it is pulled to the right
     private void OnItemSwipeChanging(object sender, SwipeChangingEventArgs e)

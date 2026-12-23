@@ -50,12 +50,10 @@
                              WidthRequest="30" HeightRequest="30" 
                              BackgroundColor="Transparent"/>
                         <!-- Page settings: what a ticked item does, clear all ticks -->
-                        <Label Text="⋮" FontSize="26" TextColor="{StaticResource Black}" WidthRequest="30" HeightRequest="30"
-                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenPageSettingsCommand}" />
-                            </Label.GestureRecognizers>
-                        </Label>
+                        <ImageButton Source="dots_vertical_icon.svg"
+                             Command="{Binding OpenPageSettingsCommand}"
+                             WidthRequest="30" HeightRequest="30" Padding="2"
+                             BackgroundColor="Transparent"/>
                     </HorizontalStackLayout>
                 </Grid>
             </Border>
@@ -112,7 +110,10 @@
                                     </SwipeView.RightItems>
                                     <SwipeView.LeftItems>
                                         <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
-                                            <SwipeItem IconImageSource="trash_icon.svg" BackgroundColor="{StaticResource SwipeDelete}" Invoked="OnDeleteSwiped" />
+                                            <SwipeItemView BackgroundColor="{StaticResource SwipeDelete}" Invoked="OnDeleteSwiped">
+                                            <!-- Icon pinned to the left edge so it shows from the first moment of the pull -->
+                                            <Image Source="trash_icon.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start" VerticalOptions="Center" Margin="18,0,0,0" />
+                                        </SwipeItemView>
                                         </SwipeItems>
                                     </SwipeView.LeftItems>
 
@@ -141,10 +142,6 @@
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
-
-                        <CollectionView.Footer>
-                            <BoxView HeightRequest="70" Color="Transparent" />
-                        </CollectionView.Footer>
 
                         <CollectionView.EmptyView>
                             <Label Text="{Binding EmptyViewText}" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource TextMuted}" FontSize="16" Margin="30" />

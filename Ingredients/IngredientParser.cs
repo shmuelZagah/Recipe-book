@@ -16,7 +16,7 @@ public record Parsed(double Quantity, string Unit, string Name, string NameSurfa
 public static class IngredientParser
 {
     // Parts that become the note: brackets, ", note", "/ alternative", "או alternative", "+ extra", trailing remarks ("בלי עור", egg size) and percentages ("32-38%")
-    static readonly Regex NoteParts = new(@"\([^)]*\)|,\s.*$|\s(?:/|או|\+)\s.*$|\sבערך\s.*$|(?<=\p{L})/.*$|\s*(?:לפי הטעם|לא חובה|אופציונלי)\s*$|\s(?:בלי|ללא)\s(?:עור|עצמות|גרעינים|זרעים|קליפה)\s*$|\s(?:גודל|מידה)\s\S+\s*$|\s(?:XL|L|M|S|AAA|AA)\s*$|\s\d+(?:[.,\-]\d+)*%", RegexOptions.Compiled);
+    static readonly Regex NoteParts = new(@"\([^)]*\)|,\s.*$|\s(?:/|או|\+)\s.*$|\sבערך(?:\s.*)?$|(?<=\p{L})/.*$|\s*(?:לפי הטעם|לא חובה|אופציונלי)\s*$|\s(?:בלי|ללא)\s(?:עור|עצמות|גרעינים|זרעים|קליפה)\s*$|\s(?:גודל|מידה)\s\S+\s*$|\s(?:XL|L|M|S|AAA|AA)\s*$|\s\d+(?:[.,\-]\d+)*%", RegexOptions.Compiled);
     static readonly Regex Prefix = new(@"^(?:[^\p{L}\p{N}]+|כ[-\s]+(?=\d)|בערך\s+(?=\d)|(?:לפי הטעם|עוד)\s+(?=\S))", RegexOptions.Compiled); // whatever bullet starts the line, "כ-" (about)
     static readonly Regex Trailing = new(@"[\s.!;:,?]+$", RegexOptions.Compiled);
     static readonly Regex PercentWords = new(@"(\S+)\s+אחוז(?:ים)?", RegexOptions.Compiled); // "חמש אחוז" -> "5%"
@@ -78,8 +78,18 @@ public static class IngredientParser
         double quantity = Quantity.Take(words);
         if (quantity == 0) quantity = TakeQuantityNote(words, notes, commaNotes); // "פסטה, 2 חבילות"
         TakePackSize(words, lex, notes);
+        AttachApprox(notes);
         if (quantity == 0) { words = QuantityFirst(words, lex); quantity = Quantity.Take(words); }
         return (quantity, words, string.Join(", ", notes.Where(n => n.Length > 0)));
+    }
+
+    /// <summary>A lone trailing "בערך" ("שקית של 8 לחמניות בערך") belongs to the count in the note: "בערך 8 יחידות".</summary>
+    static void AttachApprox(List<string> notes)
+    {
+        int approx = notes.IndexOf("בערך"), count = notes.FindIndex(n => n.Length > 0 && char.IsDigit(n[0]));
+        if (approx < 0 || count < 0) return;
+        notes[count] = "בערך " + notes[count];
+        notes.RemoveAt(approx);
     }
 
     /// <summary>A note that is only a quantity ("200 גרם", "2 חבילות") was meant as the quantity: it moves to the front of the words.</summary>
@@ -167,9 +177,11 @@ public static class IngredientParser
         {
             if (lex.Find(string.Join(' ', words.Take(len)), Kind.Product) == null) continue;
             var rest = words.Skip(len).ToList();
-            bool remark = rest[0] != "של" && (rest.Any(RemarkMarkers.Contains) || (rest.Count >= 2 && !rest.All(lex.IsModifier)));
+            bool remark = (rest[0] != "של" || rest.Count >= 3) && ( // "של" + at least two more words is a remark ("פסטה של החברה ההיא"), "של תנובה" is a brand
+            rest.Any(RemarkMarkers.Contains) || (rest.Count >= 2 && !rest.All(lex.IsModifier)));
             if (!remark) return note;
             words.RemoveRange(len, rest.Count);
+            if (rest[0] == "של") rest.RemoveAt(0);
             return string.Join(", ", new[] { note, string.Join(' ', rest) }.Where(n => n != ""));
         }
         return note;
