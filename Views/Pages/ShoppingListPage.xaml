@@ -100,7 +100,7 @@
                                 <!-- Swipe: to the left reveals edit and category on the right side; to the right turns red and deletes. The view is left-to-right so the directions are the physical ones. -->
                                 <!-- The border clips what the swipe uncovers to the rounded outline of the card, so card and colour read as one piece -->
                                 <Border Margin="0,5" Padding="0" StrokeThickness="1" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 8" BackgroundColor="Transparent">
-                                <SwipeView FlowDirection="LeftToRight" Threshold="240"
+                                <SwipeView FlowDirection="LeftToRight"
                                            SwipeChanging="OnItemSwipeChanging" SwipeEnded="OnItemSwipeEnded" BindingContextChanged="OnItemContextChanged">
                                     <SwipeView.RightItems>
                                         <SwipeItems Mode="Reveal" SwipeBehaviorOnInvoked="Close">
@@ -111,8 +111,10 @@
                                     <SwipeView.LeftItems>
                                         <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                                             <SwipeItemView BackgroundColor="{StaticResource SwipeDelete}" Invoked="OnDeleteSwiped">
-                                            <!-- Icon pinned to the left edge so it shows from the first moment of the pull -->
-                                            <Image Source="trash_icon.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start" VerticalOptions="Center" Margin="18,0,0,0" />
+                                            <!-- The width is the pull length (no Threshold on the SwipeView: it would widen every button). The icon is pinned left so it shows at once -->
+                                            <Grid WidthRequest="240">
+                                                <Image Source="trash_icon.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start" VerticalOptions="Center" Margin="18,0,0,0" />
+                                            </Grid>
                                         </SwipeItemView>
                                         </SwipeItems>
                                     </SwipeView.LeftItems>

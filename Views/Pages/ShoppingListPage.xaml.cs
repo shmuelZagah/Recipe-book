@@ -57,7 +57,7 @@ public partial class ShoppingListPage : ContentView, ISwipeAwarePage
     /// <summary>Every colour comes from Resources/Styles/Colors.xaml.</summary>
     private static Color Palette(string key) => Application.Current!.Resources.TryGetValue(key, out var color) ? (Color)color : Colors.Magenta; // magenta = a key missing from Colors.xaml
 
-    private const double DeleteDistance = 240; // the Threshold of the SwipeView in the XAML
+    private const double DeleteDistance = 144; // MAUI deletes at 60% of the delete item width (240 in the XAML)
 
     private void OnEditSwiped(object sender, EventArgs e) => Vm.EditItemDisplayCommand.Execute(((BindableObject)sender).BindingContext);
     private void OnCategorySwiped(object sender, EventArgs e) => Vm.ChangeCategoryCommand.Execute(((BindableObject)sender).BindingContext);
