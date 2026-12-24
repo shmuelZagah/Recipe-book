@@ -146,12 +146,10 @@
                                             </controls:TickBoxControl.Triggers>
                                         </controls:TickBoxControl>
 
-                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="0">
-                                            <Label Text="{Binding GroupName}" FontSize="18" FontAttributes="Bold" TextColor="#2B3A42"/>
-                                            <TimePicker Time="{Binding Time}" Format="HH:mm" FontSize="13"
-                                                        TextColor="{StaticResource RoleTextSecondary}"
-                                                        HorizontalOptions="Start" Margin="-4,-6,0,-8"/>
-                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="8" Margin="4,0,0,0">
+                                            <Label Text="{Binding GroupName}" FontSize="18" FontAttributes="Bold" TextColor="#2B3A42" VerticalOptions="Center"/>
+                                            <Label Text="{Binding TimeText}" Style="{StaticResource SecondaryText}" FontSize="13" VerticalOptions="Center"/>
+                                        </HorizontalStackLayout>
 
                                         <Button Grid.Column="3" Text="הוסף +" 
                                                 HeightRequest="32" CornerRadius="16" 

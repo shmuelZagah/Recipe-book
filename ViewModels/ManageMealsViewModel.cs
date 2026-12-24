@@ -86,6 +86,8 @@ public partial class ManageMealsViewModel : ObservableObject
                     DisplayOrder = i // Maintains the drag-and-drop UI order
                 });
 
+                await currentGroup.SaveTimeAsync();
+
                 // Update scheduled recipes if the category name was changed 
                 foreach (var mealDisplay in currentGroup.Meals)
                 {

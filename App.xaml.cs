@@ -20,6 +20,15 @@ public partial class App : Application
         MainPage = new AppShell();
     }
 
+    protected override Window CreateWindow(IActivationState activationState)
+    {
+        var window = base.CreateWindow(activationState);
+
+        // A preparation hour may have passed while the app was in the background
+        window.Resumed += (_, _) => WeakReferenceMessenger.Default.Send("PrepTasksChanged");
+        return window;
+    }
+
     protected override void OnStart()
     {
         base.OnStart();

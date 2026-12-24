@@ -32,20 +32,41 @@ public partial class MealGroup
     #region Meal time
     //--------------
 
-    /// <summary>The usual time of this meal (saved per group name).</summary>
+    private TimeSpan? _time;
+    private string _savedName;
+
+    /// <summary>
+    /// The usual time of this meal (saved per group name). Edited in the meal-editing page and
+    /// persisted by SaveTimeAsync, so it survives a rename made in the same edit.
+    /// </summary>
     public TimeSpan Time
     {
-        get => MealTimes.Get(GroupName);
+        get
+        {
+            _savedName ??= GroupName;
+            return _time ??= MealTimes.Get(GroupName);
+        }
         set
         {
             if (Time == value) return;
-            MealTimes.Set(GroupName, value);
+            _time = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(TimeText));
         }
     }
 
     public string TimeText => Time.ToString(@"hh\:mm");
+
+    public async Task SaveTimeAsync()
+    {
+        MealTimes.Set(GroupName, Time);
+
+        if (_savedName != GroupName)
+        {
+            await MealPrepStore.Instance.RenameMealAsync(Date, _savedName, GroupName);
+            _savedName = GroupName;
+        }
+    }
 
     #endregion
     //--------------

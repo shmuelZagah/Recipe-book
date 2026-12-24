@@ -52,62 +52,129 @@ public partial class DailyMealsControl : ContentView
             vm.AnimateMealRemoval = PlayRemoveAsync;
     }
 
-    /// <summary>"Meal done" effect: a small pop, then the card shrinks, floats up and fades out.</summary>
-    public async Task PlayRemoveAsync(MealGroup group)
+    /// <summary>
+    /// "Meal done" effect: a small pop, then the card shrinks, floats up and fades out.
+    /// The card is removed while everything is hidden, and the next one slides in.
+    /// </summary>
+    public async Task PlayRemoveAsync(MealGroup group, Action remove)
     {
         var cards = CardsContainer.Children.OfType<VisualElement>().ToList();
         var card = cards.FirstOrDefault(c => c.BindingContext == group);
-        if (card == null) return;
+
+        // No card on screen, or an animation is already running (double tap): just remove.
+        if (card == null || _isTransitioning)
+        {
+            remove();
+            return;
+        }
 
         // Who comes in next: the card on the left (a later meal) slides in from the left;
         // if this was the last one, the previous card slides in from the right.
         int index = cards.IndexOf(card);
-        if (cards.Count > 1)
-            _pendingEntrance = index < cards.Count - 1 ? (index, -1) : (index - 1, 1);
+        int next = index < cards.Count - 1 ? index : Math.Max(0, index - 1);
+        int direction = index < cards.Count - 1 ? -1 : 1;
 
-        await card.ScaleTo(card.Scale * 1.06, 120, Easing.CubicOut);
-        await Task.WhenAll(
-            card.ScaleTo(0.6, 300, Easing.CubicIn),
-            card.FadeTo(0, 300, Easing.CubicIn),
-            card.TranslateTo(0, -40, 300, Easing.CubicIn));
+        _isTransitioning = true;
+        _snapTimer?.Stop();
+        try
+        {
+            await card.ScaleTo(card.Scale * 1.06, 120, Easing.CubicOut);
+
+            var exit = cards.Where(c => c != card).Select(c => c.FadeTo(0, 300, Easing.CubicIn)).ToList();
+            exit.Add(card.ScaleTo(0.6, 300, Easing.CubicIn));
+            exit.Add(card.FadeTo(0, 300, Easing.CubicIn));
+            exit.Add(card.TranslateTo(0, -40, 300, Easing.CubicIn));
+            await Task.WhenAll(exit);
+
+            CardsContainer.Opacity = 0;
+            remove();
+            await Task.Delay(60); // let the layout settle after the removal
+
+            await ScrollToCardAsync(next);
+            _isTransitioning = false;
+            ResetCards();
+            UpdateCardsEffect();
+
+            CardsContainer.TranslationX = direction * 160;
+            await Task.WhenAll(
+                CardsContainer.FadeTo(1, 300, Easing.CubicOut),
+                CardsContainer.TranslateTo(0, 0, 420, Easing.CubicOut));
+        }
+        finally
+        {
+            // Whatever happened, never leave the cards hidden
+            _isTransitioning = false;
+            CardsContainer.Opacity = 1;
+            CardsContainer.TranslationX = 0;
+            ResetCards();
+            UpdateCardsEffect();
+        }
     }
 
-    private (int Index, int Direction)? _pendingEntrance;
+    private bool _isTransitioning;
+
+    private async Task ScrollToCardAsync(int index)
+    {
+        int count = CardsContainer.Children.Count;
+        double scrollMax = Math.Max(0, CarouselScroll.ContentSize.Width - CarouselScroll.Width);
+        double percent = count > 1 ? 1.0 - (double)Math.Clamp(index, 0, count - 1) / (count - 1) : 0;
+
+        // The timeout covers a scroll that never reports completion
+        await Task.WhenAny(CarouselScroll.ScrollToAsync(percent * scrollMax, 0, false), Task.Delay(400));
+    }
+
+    /// <summary>Full size and fully visible (UpdateCardsEffect then dims the side cards).</summary>
+    private void ResetCards()
+    {
+        foreach (var card in CardsContainer.Children.OfType<VisualElement>())
+        {
+            card.Scale = 1;
+            card.Opacity = 1;
+            card.TranslationY = 0;
+        }
+    }
 
     private void OnCardsChanged()
     {
+        if (_isTransitioning) return;
+
+        ResetCards();
         UpdateCardsEffect();
-
-        if (_pendingEntrance is { } entrance)
-        {
-            _pendingEntrance = null;
-            _ = EnterCardAsync(entrance.Index, entrance.Direction);
-            return;
-        }
-
         _snapTimer?.Stop();
         _snapTimer?.Start();
     }
 
-    /// <summary>Brings the card to the center and slides it in from the side (direction -1 = from the left).</summary>
-    private async Task EnterCardAsync(int index, int direction)
+    // ---- "More dishes below" chip ----
+
+    private void OnDishesScrolled(object sender, ScrolledEventArgs e) => UpdateMoreChip((ScrollView)sender);
+
+    // Raised by the ScrollView and by the list inside it
+    private void OnDishesResized(object sender, EventArgs e)
     {
-        await Task.Delay(40); // let the layout settle after the removal
+        var scroll = sender as ScrollView ?? (sender as Element)?.Parent as ScrollView;
+        if (scroll != null) Dispatcher.Dispatch(() => UpdateMoreChip(scroll));
+    }
 
-        var cards = CardsContainer.Children.OfType<VisualElement>().ToList();
-        if (cards.Count == 0) return;
+    /// <summary>Shows how many dishes are still (partly) below the visible area.</summary>
+    private static void UpdateMoreChip(ScrollView scroll)
+    {
+        if (scroll.Parent is not Grid grid || scroll.Content is not Layout list) return;
+        if (grid.Children.OfType<Border>().FirstOrDefault() is not { Content: Layout content } chip) return;
+        if (content.Children.OfType<Label>().FirstOrDefault() is not { } label) return;
 
-        index = Math.Clamp(index, 0, cards.Count - 1);
-        double scrollMax = CarouselScroll.ContentSize.Width - CarouselScroll.Width;
-        if (cards.Count > 1 && scrollMax > 0)
-        {
-            double percent = 1.0 - (double)index / (cards.Count - 1);
-            await CarouselScroll.ScrollToAsync(percent * scrollMax, 0, false);
-        }
+        double visibleBottom = scroll.ScrollY + scroll.Height;
+        int hidden = scroll.Height > 0
+            ? list.Children.OfType<VisualElement>().Count(dish => dish.Frame.Bottom > visibleBottom + 8)
+            : 0;
 
-        var card = cards[index];
-        card.TranslationX = direction * 160;
-        await card.TranslateTo(0, 0, 420, Easing.CubicOut);
+        label.Text = hidden == 1 ? "עוד מתכון אחד" : $"עוד {hidden} מתכונים";
+        chip.IsVisible = hidden > 0;
+    }
+
+    private async void OnMoreTapped(object sender, TappedEventArgs e)
+    {
+        if ((sender as Element)?.Parent is Grid grid && grid.Children.OfType<ScrollView>().FirstOrDefault() is { } scroll)
+            await scroll.ScrollToAsync(0, scroll.ScrollY + scroll.Height * 0.7, true);
     }
 
     private void UpdateDots()
@@ -188,6 +255,9 @@ public partial class DailyMealsControl : ContentView
 
     private void UpdateCardsEffect()
     {
+        // While a finished card is animating out, scroll events must not reset opacity / scale
+        if (_isTransitioning) return;
+
         UpdateDots();
 
         int count = CardsContainer.Children.Count;

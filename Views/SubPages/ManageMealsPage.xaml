@@ -15,13 +15,15 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border StrokeShape="RoundRectangle 8" Stroke="#E0E0E0" StrokeThickness="1" BackgroundColor="White" Padding="15,10" Margin="0,0,0,12">
-                        <Grid ColumnDefinitions="Auto, *, Auto" VerticalOptions="Center" ColumnSpacing="15">
+                        <Grid ColumnDefinitions="Auto, *, Auto, Auto" VerticalOptions="Center" ColumnSpacing="12">
 
                             <Label Grid.Column="0" Text="≡" FontSize="26" TextColor="#B0B0B0" VerticalOptions="Center" />
 
                             <Entry Grid.Column="1" Text="{Binding GroupName}" FontSize="18" FontAttributes="Bold" TextColor="#333333" BackgroundColor="Transparent" />
 
-                            <ImageButton Grid.Column="2" WidthRequest="24" HeightRequest="24" BackgroundColor="Transparent"
+                            <TimePicker Grid.Column="2" Time="{Binding Time}" Format="HH:mm" FontSize="15" TextColor="#333333" VerticalOptions="Center" />
+
+                            <ImageButton Grid.Column="3" WidthRequest="24" HeightRequest="24" BackgroundColor="Transparent"
                                          Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RemoveMealCommand}"
                                          CommandParameter="{Binding .}">
                                 <ImageButton.Source>

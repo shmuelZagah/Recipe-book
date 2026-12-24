@@ -40,13 +40,31 @@ public sealed class MealPrepStore
         return tasks.OrderBy(t => t.AlertTime).ToList();
     }
 
-    /// <summary>Today's open tasks whose alert hour has arrived.</summary>
+    /// <summary>Today's tasks (also crossed-out ones) whose alert hour has arrived.</summary>
     public async Task<List<MealPrepTask>> GetDueAsync(DateTime now)
     {
         var db = await DbAsync();
         var today = now.Date;
-        var open = await db.Table<MealPrepTask>().Where(t => t.Date == today && !t.IsDone).ToListAsync();
-        return open.Where(t => t.AlertTime <= now.TimeOfDay).OrderBy(t => t.AlertTime).ToList();
+        var tasks = await db.Table<MealPrepTask>().Where(t => t.Date == today).ToListAsync();
+        return tasks.Where(t => t.AlertTime <= now.TimeOfDay).OrderBy(t => t.AlertTime).ThenBy(t => t.Id).ToList();
+    }
+
+    /// <summary>The next alert hour later today, or null when nothing else is waiting.</summary>
+    public async Task<TimeSpan?> GetNextAlertAsync(DateTime now)
+    {
+        var db = await DbAsync();
+        var today = now.Date;
+        var tasks = await db.Table<MealPrepTask>().Where(t => t.Date == today).ToListAsync();
+        return tasks.Where(t => t.AlertTime > now.TimeOfDay).Min(t => (TimeSpan?)t.AlertTime);
+    }
+
+    public async Task RenameMealAsync(DateTime date, string oldName, string newName)
+    {
+        foreach (var task in await GetForMealAsync(date, oldName))
+        {
+            task.MealType = newName;
+            await UpdateAsync(task);
+        }
     }
 
     public async Task AddAsync(MealPrepTask task) => await (await DbAsync()).InsertAsync(task);

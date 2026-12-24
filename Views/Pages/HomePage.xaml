@@ -41,7 +41,7 @@
                              VerticalOptions="Center" />
             </Grid>
 
-            <ScrollView x:Name="MainScroll" Grid.Row="1">
+            <ScrollView x:Name="MainScroll" Grid.Row="1" VerticalScrollBarVisibility="Never">
                 <VerticalStackLayout Padding="20,0,20,90" Spacing="20">
 
                     <VerticalStackLayout IsVisible="{Binding IsSearching}" Spacing="10">
@@ -75,27 +75,31 @@
 
                         <controls:DailyMealsControl x:Name="MealsControl" Margin="-20,-20,-20,0" />
 
-                        <!-- Prep ahead: tasks whose alert hour has arrived (hidden when there are none) -->
-                        <VerticalStackLayout IsVisible="{Binding HasDuePrepTasks}" Spacing="8">
+                        <!-- Prep ahead: titles only. Tap = cross out, tap again = restore. Hidden when empty -->
+                        <VerticalStackLayout x:Name="PrepSection" IsVisible="{Binding HasDuePrepTasks}" Spacing="8">
                             <controls:SectionHeaderControl Title="להכין מראש"/>
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DuePrepTasks}" Spacing="8">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:MealPrepTask">
-                                        <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="14,4,4,4">
-                                            <Grid ColumnDefinitions="*, 44" MinimumHeightRequest="52">
-                                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                                                    <Label Text="{Binding Text}" FontFamily="RubikBold" FontSize="15" TextColor="{StaticResource RoleText}"/>
-                                                    <Label Text="{Binding Caption}" Style="{StaticResource SecondaryText}"/>
-                                                </VerticalStackLayout>
-                                                <controls:TickBoxControl Grid.Column="1"
-                                                                         IsChecked="{Binding IsDone}"
-                                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=CompletePrepTaskCommand}"
-                                                                         CommandParameter="{Binding .}"/>
+                            <Border Style="{StaticResource TileBorder}" Padding="14,4">
+                                <VerticalStackLayout x:Name="PrepList" BindableLayout.ItemsSource="{Binding DuePrepTasks}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:MealPrepTask">
+                                            <Grid MinimumHeightRequest="44" BackgroundColor="Transparent">
+                                                <Label Text="{Binding Text}" FontFamily="RubikRegular" FontSize="15"
+                                                       TextColor="{StaticResource RoleText}" VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                            <Setter Property="TextColor" Value="{StaticResource RoleTextSecondary}"/>
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=TogglePrepTaskCommand}" CommandParameter="{Binding .}"/>
+                                                </Grid.GestureRecognizers>
                                             </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </Border>
                         </VerticalStackLayout>
 
                         <!-- Every suggestion row is the same control; add a row = add one block like this -->
@@ -125,7 +129,7 @@
 
             <controls:FloatingActionControl
                     Grid.Row="1"
-                    IconSource="recipe_plus_icon.svg"
+                    IconSource="recipe_plus_on_primary_icon.svg"
                     ButtonColor="{StaticResource RolePrimary}"
                     TextColor="{StaticResource RoleOnPrimary}"
                     ButtonSize="50"

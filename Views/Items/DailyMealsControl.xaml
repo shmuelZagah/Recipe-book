@@ -60,49 +60,95 @@
                                                      CommandParameter="{Binding .}"/>
                                     </Grid>
 
-                                    <ScrollView Grid.Row="1" IsVisible="{Binding HasMeals}">
-                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}" Spacing="10">
-                                            <BindableLayout.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:ScheduledMealDisplay">
+                                    <!-- Dishes, with a "more below" chip while some don't fit -->
+                                    <Grid Grid.Row="1" IsVisible="{Binding HasMeals}">
+                                        <ScrollView VerticalScrollBarVisibility="Never"
+                                                    Scrolled="OnDishesScrolled"
+                                                    SizeChanged="OnDishesResized">
+                                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}"
+                                                                 Spacing="10"
+                                                                 Padding="0,0,0,30"
+                                                                 SizeChanged="OnDishesResized">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ScheduledMealDisplay">
 
-                                                    <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="8">
-                                                        <Border.Triggers>
-                                                            <DataTrigger TargetType="Border" Binding="{Binding IsDone}" Value="True">
-                                                                <Setter Property="Opacity" Value="0.45"/>
-                                                            </DataTrigger>
-                                                        </Border.Triggers>
+                                                        <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="8,0">
+<Border.Behaviors>
+<controls:DishCollapseBehavior/>
+</Border.Behaviors>
+                                                            <Border.GestureRecognizers>
+                                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=OpenDishCommand}"
+                                                                                      CommandParameter="{Binding .}"/>
+                                                            </Border.GestureRecognizers>
 
-                                                        <Grid ColumnDefinitions="56, *, 44" ColumnSpacing="12" HeightRequest="56">
+                                                            <!-- A done dish shrinks to its name and tick (tap the tick to undo) -->
+                                                            <Grid ColumnDefinitions="Auto, *, 44" ColumnSpacing="12">
 
-                                                            <Border Grid.Column="0"
-                                                                    StrokeShape="RoundRectangle 12"
-                                                                    StrokeThickness="0"
-                                                                    BackgroundColor="{StaticResource RoleSurfaceAlt}">
-                                                                <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
-                                                            </Border>
+                                                                <Border Grid.Column="0"
+                                                                        WidthRequest="56" HeightRequest="56"
+ VerticalOptions="Center"
+                                                                        StrokeShape="RoundRectangle 12"
+                                                                        StrokeThickness="0"
+                                                                        BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                                                    <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
+                                                                </Border>
 
-                                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                                                <Label Text="{Binding RecipeDetails.Title}"
-                                                                       FontFamily="RubikBold"
-                                                                       FontSize="16"
-                                                                       TextColor="{StaticResource RoleText}"
-                                                                       LineBreakMode="TailTruncation"/>
-                                                                <Label Text="{Binding RecipeDetails.PrepTime}"
-                                                                       Style="{StaticResource SecondaryText}"
-                                                                       IsVisible="{Binding HasPrepTime}"/>
-                                                            </VerticalStackLayout>
+                                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                                                    <Label Text="{Binding RecipeDetails.Title}"
+                                                                           FontFamily="RubikBold"
+                                                                           FontSize="16"
+                                                                           TextColor="{StaticResource RoleText}"
+                                                                           LineBreakMode="TailTruncation">
+                                                                        <Label.Triggers>
+                                                                            <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                                                <Setter Property="TextColor" Value="{StaticResource RoleTextSecondary}"/>
+                                                                                <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                                            </DataTrigger>
+                                                                        </Label.Triggers>
+                                                                    </Label>
+                                                                    <Label Text="{Binding RecipeDetails.PrepTime}"
+                                                                               Style="{StaticResource SecondaryText}"
+ IsVisible="{Binding HasPrepTime}">
+                                                                            <Label.Triggers>
+                                                                                <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                                                    <Setter Property="IsVisible" Value="False"/>
+                                                                                </DataTrigger>
+                                                                            </Label.Triggers>
+                                                                        </Label>
+                                                                </VerticalStackLayout>
 
-                                                            <controls:TickBoxControl Grid.Column="2"
-                                                                                     IsChecked="{Binding IsDone}"
-                                                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleMealDoneCommand}"
-                                                                                     CommandParameter="{Binding .}"/>
-                                                        </Grid>
-                                                    </Border>
+                                                                <controls:TickBoxControl Grid.Column="2"
+                                                                                         VerticalOptions="Center"
+                                                                                         IsChecked="{Binding IsDone}"
+                                                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleMealDoneCommand}"
+                                                                                         CommandParameter="{Binding .}"/>
+                                                            </Grid>
+                                                        </Border>
 
-                                                </DataTemplate>
-                                            </BindableLayout.ItemTemplate>
-                                        </VerticalStackLayout>
-                                    </ScrollView>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+                                        </ScrollView>
+
+                                        <Border IsVisible="False"
+                                                VerticalOptions="End"
+                                                HorizontalOptions="Center"
+                                                Padding="12,4"
+                                                StrokeShape="RoundRectangle 13"
+                                                StrokeThickness="0"
+                                                BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnMoreTapped"/>
+                                            </Border.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label FontFamily="RubikBold"
+                                                       FontSize="12"
+                                                       TextColor="{StaticResource RoleText}"
+                                                       VerticalOptions="Center"/>
+                                                <Image Source="caret_down_icon.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                    </Grid>
 
                                     <!-- Empty meal -->
                                     <VerticalStackLayout Grid.Row="1" Spacing="12" VerticalOptions="Center" IsVisible="{Binding IsEmpty}">

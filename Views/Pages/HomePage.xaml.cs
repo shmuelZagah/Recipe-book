@@ -20,6 +20,19 @@ public partial class HomePage : ContentView, ISwipeAwarePage
         _vm = vm;
         BindingContext = _vm;
 
+        // Force a re-measure when the prep list changes (it can change while hidden or off screen)
+        _vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is not (nameof(MainViewModel.DuePrepTasks) or nameof(MainViewModel.HasDuePrepTasks))) return;
+
+            Dispatcher.Dispatch(() =>
+            {
+                ((IView)PrepList).InvalidateMeasure();
+                ((IView)PrepSection).InvalidateMeasure();
+                (PrepSection.Parent as IView)?.InvalidateMeasure();
+            });
+        };
+
         this.Loaded += OnHomePageLoaded;
     }
 

@@ -50,7 +50,13 @@ public partial class MainViewModel : ObservableObject
             }
             else if (m == "ScheduleChanged" || m == "MealDoneChanged")
             {
-                await LoadTodayScheduleAsync();
+                if (_notifyingSelf)
+                {
+                    // Own tick: the cards are already up to date; only the prep list may change
+                    await Task.Delay(400); // let the animation finish first
+                    await LoadDuePrepTasksAsync();
+                }
+                else await LoadTodayScheduleAsync();
             }
             else if (m == "PrepTasksChanged")
             {

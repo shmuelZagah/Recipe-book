@@ -4,11 +4,11 @@
              x:Class="Recipe_book.Views.Items.RecipeTileControl"
              x:Name="this">
 
-    <Border Style="{StaticResource TileBorder}" WidthRequest="160" Padding="0" VerticalOptions="Fill">
-        <Grid RowDefinitions="84, *">
+    <Border Style="{StaticResource TileBorder}" WidthRequest="176" Padding="0" VerticalOptions="Start">
+        <VerticalStackLayout Spacing="0">
 
             <!-- Image with the rating badge -->
-            <Grid Grid.Row="0" BackgroundColor="{StaticResource RoleSurfaceAlt}">
+            <Grid HeightRequest="84" BackgroundColor="{StaticResource RoleSurfaceAlt}">
                 <Image Source="{Binding RecipeImage, Source={x:Reference this}}" Aspect="AspectFill"/>
 
                 <Border StrokeShape="RoundRectangle 11"
@@ -30,37 +30,34 @@
                 </Border>
             </Grid>
 
-            <!-- Text: name and details at the top, "last made" pinned to the bottom so it lines up across tiles -->
-            <Grid Grid.Row="1" RowDefinitions="Auto, *, Auto" Padding="10,8,10,10" RowSpacing="2">
+            <VerticalStackLayout Padding="10,8" Spacing="3">
 
-                <Label Grid.Row="0"
-                       Text="{Binding RecipeName, Source={x:Reference this}}"
+                <Label Text="{Binding RecipeName, Source={x:Reference this}}"
                        FontFamily="RubikBold"
                        FontSize="14"
                        TextColor="{StaticResource RoleText}"
                        LineBreakMode="TailTruncation"
-                       MaxLines="2"/>
+                       MaxLines="1"/>
 
-                <FlexLayout Grid.Row="1" Wrap="Wrap" AlignItems="Start" JustifyContent="Start"
-                            IsVisible="{Binding HasDetails, Source={x:Reference this}}">
-                    <HorizontalStackLayout Spacing="3" Margin="0,2,10,0" IsVisible="{Binding HasPrepTime, Source={x:Reference this}}">
-                        <Image Source="clock_icon_gray.svg" WidthRequest="13" HeightRequest="13" VerticalOptions="Center"/>
-                        <Label Text="{Binding RecipePrepTime, Source={x:Reference this}}" Style="{StaticResource SecondaryText}" VerticalOptions="Center"/>
+                <!-- Prep time and servings on one line -->
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" IsVisible="{Binding HasDetails, Source={x:Reference this}}">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="3" IsVisible="{Binding HasPrepTime, Source={x:Reference this}}">
+                        <Image Source="clock_icon_gray.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
+                        <Label Text="{Binding RecipePrepTime, Source={x:Reference this}}" Style="{StaticResource SecondaryText}" FontSize="11" VerticalOptions="Center"/>
                     </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="3" Margin="0,2,10,0" IsVisible="{Binding HasServings, Source={x:Reference this}}">
+                    <HorizontalStackLayout Grid.Column="1" Spacing="3" IsVisible="{Binding HasServings, Source={x:Reference this}}">
                         <!-- cooking_pot_icon is a temporary servings icon until a dedicated one exists -->
-                        <Image Source="cooking_pot_icon.svg" WidthRequest="13" HeightRequest="13" VerticalOptions="Center"/>
-                        <Label Text="{Binding RecipeServings, Source={x:Reference this}}" Style="{StaticResource SecondaryText}" VerticalOptions="Center"/>
+                        <Image Source="cooking_pot_icon.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
+                        <Label Text="{Binding RecipeServings, Source={x:Reference this}}" Style="{StaticResource SecondaryText}" FontSize="11" VerticalOptions="Center"/>
                     </HorizontalStackLayout>
-                </FlexLayout>
+                </Grid>
 
-                <Label Grid.Row="2"
-                       Text="{Binding Caption, Source={x:Reference this}}"
+                <Label Text="{Binding Caption, Source={x:Reference this}}"
                        Style="{StaticResource SecondaryText}"
-                       VerticalOptions="End"
+                       FontSize="11"
                        IsVisible="{Binding HasCaption, Source={x:Reference this}}"/>
-            </Grid>
+            </VerticalStackLayout>
 
-        </Grid>
+        </VerticalStackLayout>
     </Border>
 </ContentView>
