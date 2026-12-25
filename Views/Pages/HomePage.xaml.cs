@@ -20,26 +20,53 @@ public partial class HomePage : ContentView, ISwipeAwarePage
         _vm = vm;
         BindingContext = _vm;
 
-        // Force a re-measure when the prep list changes (it can change while hidden or off screen)
+        // The prep list moves with an animation (HomePage.Prep.cs)
         _vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is not (nameof(MainViewModel.DuePrepTasks) or nameof(MainViewModel.HasDuePrepTasks))) return;
-
-            Dispatcher.Dispatch(() =>
-            {
-                ((IView)PrepList).InvalidateMeasure();
-                ((IView)PrepSection).InvalidateMeasure();
-                (PrepSection.Parent as IView)?.InvalidateMeasure();
-            });
+            if (e.PropertyName is nameof(MainViewModel.DuePrepTasks) or nameof(MainViewModel.HasDuePrepTasks))
+                Dispatcher.Dispatch(() => _ = UpdatePrepAsync());
         };
+        Dispatcher.Dispatch(() => _ = UpdatePrepAsync());
+
+        _vm.PropertyChanged += OnViewModelPropertyChanged;
 
         this.Loaded += OnHomePageLoaded;
+    }
+
+    private void OnViewModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.IsMissedSheetVisible))
+            Dispatcher.Dispatch(() => _ = AnimateMissedSheetAsync(_vm.IsMissedSheetVisible));
+        else if (e.PropertyName == nameof(MainViewModel.IsManualPickOpen) && _vm.IsManualPickOpen)
+            Dispatcher.Dispatch(async () =>
+            {
+                ManualPickList.Opacity = 0;
+                await ManualPickList.FadeTo(1, 220, Easing.CubicOut);
+            });
+    }
+
+    /// <summary>The sheet slides up over a darkened page and slides back down.</summary>
+    private async Task AnimateMissedSheetAsync(bool show)
+    {
+        if (show)
+        {
+            MissedOverlay.IsVisible = true;
+            MissedDim.Opacity = 0;
+            MissedSheet.TranslationY = 600;
+            await Task.WhenAll(MissedDim.FadeTo(0.45, 250), MissedSheet.TranslateTo(0, 0, 320, Easing.CubicOut));
+        }
+        else
+        {
+            await Task.WhenAll(MissedDim.FadeTo(0, 200), MissedSheet.TranslateTo(0, MissedSheet.Height + 20, 260, Easing.CubicIn));
+            if (!_vm.IsMissedSheetVisible) MissedOverlay.IsVisible = false;
+        }
     }
 
     private async void OnHomePageLoaded(object sender, EventArgs e)
     {
         await _vm.LoadRecipesCommand.ExecuteAsync(null);
-        await MealsControl.ScrollToStartAsync(); 
+        await MealsControl.ScrollToStartAsync();
+        await _vm.CheckMissedMealsAsync();
     }
     #endregion
 

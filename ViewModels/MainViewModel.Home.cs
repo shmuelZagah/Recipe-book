@@ -128,9 +128,8 @@ public partial class MainViewModel
                             .Select(g => g.Key)
                             .ToHashSet();
 
-        var due = (await MealPrepStore.Instance.GetDueAsync(DateTime.Now))
-                  .Where(t => !finished.Contains(t.MealType))
-                  .ToList();
+        var due = SortForHome((await MealPrepStore.Instance.GetDueAsync(DateTime.Now))
+                  .Where(t => !finished.Contains(t.MealType)));
 
         // Replace only when something changed, to avoid flicker on the timer tick.
         if (!due.Select(t => (t.Id, t.Text, t.IsDone)).SequenceEqual(DuePrepTasks.Select(t => (t.Id, t.Text, t.IsDone))))
@@ -178,7 +177,13 @@ public partial class MainViewModel
 
         task.IsDone = !task.IsDone;
         await MealPrepStore.Instance.UpdateAsync(task);
+
+        DuePrepTasks = SortForHome(DuePrepTasks); // a crossed-out task glides down
     }
+
+    /// <summary>Open tasks first, the newest on top; crossed-out ones at the bottom.</summary>
+    private static List<MealPrepTask> SortForHome(IEnumerable<MealPrepTask> tasks) =>
+        tasks.OrderBy(t => t.IsDone).ThenByDescending(t => t.AlertTime).ThenByDescending(t => t.Id).ToList();
 
     #endregion
     //--------------

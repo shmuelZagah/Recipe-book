@@ -75,8 +75,8 @@
 
                         <controls:DailyMealsControl x:Name="MealsControl" Margin="-20,-20,-20,0" />
 
-                        <!-- Prep ahead: titles only. Tap = cross out, tap again = restore. Hidden when empty -->
-                        <VerticalStackLayout x:Name="PrepSection" IsVisible="{Binding HasDuePrepTasks}" Spacing="8">
+                        <!-- Prep ahead: titles only. Tap = cross out, tap again = restore. Hidden when empty; shown and hidden by HomePage.Prep.cs -->
+                        <VerticalStackLayout x:Name="PrepSection" IsVisible="False" IsClippedToBounds="True" Spacing="8">
                             <controls:SectionHeaderControl Title="להכין מראש"/>
                             <Border Style="{StaticResource TileBorder}" Padding="14,4">
                                 <VerticalStackLayout x:Name="PrepList" BindableLayout.ItemsSource="{Binding DuePrepTasks}">
@@ -139,6 +139,74 @@
                     Margin="20,10,20,10"
                     Command="{Binding AddRecipeCommand}" />
 
+        </Grid>
+
+        <!-- "Missed meals" sheet: slides up from the bottom (see HomePage.xaml.cs) -->
+        <Grid x:Name="MissedOverlay" IsVisible="False">
+            <BoxView x:Name="MissedDim" Color="{StaticResource RoleText}" Opacity="0"/>
+
+            <Border x:Name="MissedSheet"
+                    VerticalOptions="End"
+                    BackgroundColor="{StaticResource RoleSurface}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 28,28,0,0"
+                    Padding="20,12,20,28">
+
+                <VerticalStackLayout>
+                    <BoxView WidthRequest="40" HeightRequest="4" CornerRadius="2"
+                             Color="{StaticResource RoleOutline}"
+                             HorizontalOptions="Center" Margin="0,0,0,18"/>
+
+                    <Label Text="{Binding MissedTitle}" FontFamily="RubikBold" FontSize="22" TextColor="{StaticResource RoleText}"/>
+                    <Label Text="{Binding MissedSubtitle}" Style="{StaticResource SecondaryText}" FontSize="16" Margin="0,6,0,18"/>
+
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                        <Button Grid.Column="0" Text="{Binding MissedYesText}" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ConfirmAllMissedCommand}"/>
+                        <Button Grid.Column="1" Text="לא" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding DismissMissedCommand}"/>
+                    </Grid>
+
+                    <!-- Several meals: pick by hand -->
+                    <VerticalStackLayout IsVisible="{Binding IsMultiMissed}">
+                        <BoxView HeightRequest="1" Color="{StaticResource RoleOutline}" Margin="0,18,0,6"/>
+
+                        <Grid ColumnDefinitions="*, Auto" HeightRequest="44" BackgroundColor="Transparent">
+                            <Label Text="בחירה ידנית" FontFamily="RubikBold" FontSize="15"
+                                   TextColor="{StaticResource RoleText}" VerticalOptions="Center"/>
+                            <Image Grid.Column="1" Source="caret_down_icon.svg" WidthRequest="20" HeightRequest="20" VerticalOptions="Center">
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image" Binding="{Binding IsManualPickOpen}" Value="True">
+                                        <Setter Property="Rotation" Value="180"/>
+                                    </DataTrigger>
+                                </Image.Triggers>
+                            </Image>
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleManualPickCommand}"/>
+                            </Grid.GestureRecognizers>
+                        </Grid>
+
+                        <VerticalStackLayout x:Name="ManualPickList" IsVisible="{Binding IsManualPickOpen}">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding MissedMeals}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MissedMealItem">
+                                        <Grid ColumnDefinitions="44, *" ColumnSpacing="12" MinimumHeightRequest="52">
+                                            <controls:TickBoxControl IsChecked="{Binding IsSelected}" Command="{Binding ToggleCommand}" VerticalOptions="Center"/>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                <Label Text="{Binding Title}" FontFamily="RubikBold" FontSize="16" TextColor="{StaticResource RoleText}"/>
+                                                <Label Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}" FontSize="13" LineBreakMode="TailTruncation"/>
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <Button Text="אישור" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0"
+                                    Command="{Binding ConfirmSelectedMissedCommand}"/>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
         </Grid>
     </Grid>
 </ContentView>

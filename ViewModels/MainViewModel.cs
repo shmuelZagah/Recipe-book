@@ -58,6 +58,11 @@ public partial class MainViewModel : ObservableObject
                 }
                 else await LoadTodayScheduleAsync();
             }
+            else if (m == "AppResumed")
+            {
+                await LoadTodayScheduleAsync();
+                await CheckMissedMealsAsync();
+            }
             else if (m == "PrepTasksChanged")
             {
                 await LoadDuePrepTasksAsync();
@@ -148,7 +153,9 @@ public partial class MainViewModel : ObservableObject
         }
 
         // Finished meals stay hidden. If nothing visible changed, leave the cards alone (no flicker).
-        var visible = groups.Where(g => !g.IsFinished).ToList();
+        // An empty meal whose time has passed is not shown any more (it can be filled again from the meals page).
+        DateTime now = DateTime.Now;
+        var visible = groups.Where(g => !g.IsFinished && !(g.IsEmpty && g.Date.Date + g.Time <= now)).ToList();
         if (Signature(visible) != Signature(TodayMeals))
         {
             TodayMeals.Clear();

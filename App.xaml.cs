@@ -24,8 +24,8 @@ public partial class App : Application
     {
         var window = base.CreateWindow(activationState);
 
-        // A preparation hour may have passed while the app was in the background
-        window.Resumed += (_, _) => WeakReferenceMessenger.Default.Send("PrepTasksChanged");
+        // A meal or a preparation hour may have passed while the app was in the background
+        window.Resumed += (_, _) => WeakReferenceMessenger.Default.Send("AppResumed");
         return window;
     }
 
