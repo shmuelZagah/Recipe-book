@@ -33,6 +33,21 @@ public partial class HomePage : ContentView, ISwipeAwarePage
         this.Loaded += OnHomePageLoaded;
     }
 
+    #region Profile menu
+    private void OnProfileClicked(object sender, EventArgs e) => ProfileMenu.IsVisible = !ProfileMenu.IsVisible;
+
+    private void OnProfileMenuClose(object sender, TappedEventArgs e) => ProfileMenu.IsVisible = false;
+
+    // Swallows taps on the card itself so they do not reach the closing backdrop
+    private void OnProfileMenuInside(object sender, TappedEventArgs e) { }
+
+    private async void OnSettingsTapped(object sender, TappedEventArgs e)
+    {
+        ProfileMenu.IsVisible = false;
+        await Shell.Current.GoToAsync(nameof(SettingsPage));
+    }
+    #endregion
+
     private void OnViewModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.IsMissedSheetVisible))

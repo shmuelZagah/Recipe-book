@@ -204,12 +204,7 @@
             <Grid Grid.Row="1" BackgroundColor="#F5F5F5" Padding="14,8,14,10">
                 <items:QuickAddBar IsVisible="{Binding IsIngredientsMode}" Text="{Binding IngredientInput, Mode=TwoWay}" Placeholder="הוסף מצרכים" Command="{Binding AddIngredientFromTextCommand}" />
 
-                <Border IsVisible="{Binding IsStepsMode}" MinimumHeightRequest="52" BackgroundColor="White" Stroke="{StaticResource BarBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 26">
-                    <Grid ColumnDefinitions="*, Auto" Padding="18,4,6,4" ColumnSpacing="6">
-                        <Editor Grid.Column="0" Text="{Binding StepInput}" AutoSize="TextChanges" MaximumHeightRequest="120" Placeholder="הוסף שלב" PlaceholderColor="Gray" FontSize="16" TextColor="Black" BackgroundColor="Transparent" VerticalOptions="Center" />
-                        <ImageButton Grid.Column="1" Source="add_icon.svg" Command="{Binding AddStepFromTextCommand}" WidthRequest="42" HeightRequest="42" Padding="10" CornerRadius="21" BackgroundColor="{StaticResource BarPlusBackground}" VerticalOptions="End" />
-                    </Grid>
-                </Border>
+                <items:QuickAddBar IsVisible="{Binding IsStepsMode}" IsMultiline="True" Text="{Binding StepInput, Mode=TwoWay}" Placeholder="הוסף שלב" Command="{Binding AddStepFromTextCommand}" />
             </Grid>
 
             <Grid x:Name="LoadingCover" Grid.RowSpan="2" BackgroundColor="#F5F5F5" ZIndex="10" />

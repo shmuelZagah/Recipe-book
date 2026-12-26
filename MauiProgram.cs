@@ -40,6 +40,15 @@ namespace Recipe_book
 #endif
                     });
 
+                    // Multi-line editors (recipe steps and ingredients) get the same no-underline look as entries
+                    Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+                    {
+#if ANDROID
+                        handler.PlatformView.BackgroundTintList =
+                            Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#endif
+                    });
+
                     // SwipeInterceptView handler — registered separately here, NOT inside the mapper above
                     handlers.AddHandler(typeof(SwipeInterceptView),
 #if ANDROID

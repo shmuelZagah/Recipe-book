@@ -15,8 +15,8 @@
             <!-- Top bar: profile (right), search in the middle, "suggest a meal" dice (left) -->
             <Grid x:Name="SearchArea" Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="15,15,20,10" ColumnSpacing="5">
 
-                <!-- TODO: bind Command to the profile page when it exists -->
                 <ImageButton Grid.Column="0"
+                             Clicked="OnProfileClicked"
                              Source="profile_icon.svg"
                              WidthRequest="44"
                              HeightRequest="44"
@@ -208,5 +208,30 @@
                 </VerticalStackLayout>
             </Border>
         </Grid>
+
+    <!-- Profile menu: opens under the profile button, a tap anywhere else closes it -->
+    <Grid x:Name="ProfileMenu" IsVisible="False" ZIndex="60" BackgroundColor="Transparent">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnProfileMenuClose"/>
+        </Grid.GestureRecognizers>
+
+        <Border HorizontalOptions="Start" VerticalOptions="Start" Margin="15,66,0,0" WidthRequest="220"
+                Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 16" Padding="6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnProfileMenuInside"/>
+            </Border.GestureRecognizers>
+            <VerticalStackLayout>
+                <Label Text="הגדרות" FontFamily="RubikBold" FontSize="16" TextColor="{StaticResource RoleText}" Padding="14,12">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSettingsTapped"/>
+                    </Label.GestureRecognizers>
+                </Label>
+                <BoxView HeightRequest="1" Color="{StaticResource RoleOutline}"/>
+                <Label Text="עריכת פרופיל" FontFamily="RubikBold" FontSize="16" TextColor="{StaticResource RoleTextSecondary}" Opacity="0.5" Padding="14,12" InputTransparent="True"/>
+                <BoxView HeightRequest="1" Color="{StaticResource RoleOutline}"/>
+                <Label Text="התנתקות" FontFamily="RubikBold" FontSize="16" TextColor="{StaticResource RoleTextSecondary}" Opacity="0.5" Padding="14,12" InputTransparent="True"/>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
     </Grid>
 </ContentView>

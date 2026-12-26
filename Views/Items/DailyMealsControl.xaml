@@ -33,11 +33,9 @@
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=GoToScheduleCommand}" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
 
-                                <!-- Card height is 400 when collapsed: 12 + 44 + 10 + 264 + 10 + 44 + 16.
-                                     264 must match CollapsedAreaHeight in DailyMealsControl.Expand.cs -->
                                 <VerticalStackLayout Spacing="10">
 
-                                    <!-- Header: time (right), meal name (middle), "add recipe" (left, once the meal has dishes) -->
+                                    <!-- Header: time (right), meal name (middle), "add recipe" (left, always shown) -->
                                     <Grid ColumnDefinitions="76, *, 76">
 
                                         <Border Grid.Column="0"
@@ -64,23 +62,21 @@
                                                VerticalOptions="Center"
                                                LineBreakMode="TailTruncation"/>
 
-                                        <ImageButton Grid.Column="2"
-                                                     Source="add_icon.svg"
-                                                     HorizontalOptions="End"
-                                                     VerticalOptions="Center"
-                                                     WidthRequest="44" HeightRequest="44" Padding="10"
-                                                     BackgroundColor="Transparent"
-                                                     IsVisible="{Binding HasMeals}"
-                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
-                                                     CommandParameter="{Binding .}"/>
+                                        <Grid Grid.Column="2" WidthRequest="44" HeightRequest="44"
+                                              HorizontalOptions="End" VerticalOptions="Center" BackgroundColor="Transparent">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
+                                                                      CommandParameter="{Binding .}"/>
+                                            </Grid.GestureRecognizers>
+                                            <Image Source="add_icon.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                        </Grid>
                                     </Grid>
 
-                                    <!-- Dishes. No inner scrolling: "N more" opens the card instead (DailyMealsControl.Expand.cs) -->
-                                    <Grid StyleId="DishArea" HeightRequest="264" IsClippedToBounds="True" IsVisible="{Binding HasMeals}">
+                                    <!-- Dishes: the card grows and shrinks with the number of dishes -->
+                                    <Grid IsVisible="{Binding HasMeals}">
 
                                         <VerticalStackLayout VerticalOptions="Start"
-                                                             BindableLayout.ItemsSource="{Binding Meals}"
-                                                             SizeChanged="OnDishListSizeChanged">
+                                                             BindableLayout.ItemsSource="{Binding Meals}">
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:ScheduledMealDisplay">
 
@@ -88,8 +84,7 @@
                                                     <Grid RowDefinitions="Auto, 1">
 
                                                         <Grid Grid.Row="0" ColumnDefinitions="Auto, *, 44" ColumnSpacing="12"
-                                                              BackgroundColor="Transparent"
-                                                              SizeChanged="OnDishListSizeChanged">
+                                                              BackgroundColor="Transparent">
                                                             <Grid.Behaviors>
                                                                 <controls:DishCollapseBehavior/>
                                                             </Grid.Behaviors>
@@ -139,34 +134,10 @@
                                                 </DataTemplate>
                                             </BindableLayout.ItemTemplate>
                                         </VerticalStackLayout>
-
-                                        <!-- "N more dishes" / "show less" strip: sits over the bottom of the area -->
-                                        <Border IsVisible="False"
-                                                VerticalOptions="End"
-                                                HeightRequest="40"
-                                                StrokeShape="Rectangle"
-                                                StrokeThickness="0"
-                                                BackgroundColor="{StaticResource RoleSurface}">
-                                            <Border.GestureRecognizers>
-                                                <TapGestureRecognizer Tapped="OnMoreTapped"/>
-                                            </Border.GestureRecognizers>
-
-                                            <Border HorizontalOptions="Center" VerticalOptions="Center"
-                                                    HeightRequest="26" Padding="12,0"
-                                                    StrokeShape="RoundRectangle 13" StrokeThickness="0"
-                                                    BackgroundColor="{StaticResource RoleSurfaceAlt}">
-                                                <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                                                    <Label FontFamily="RubikBold" FontSize="12"
-                                                           TextColor="{StaticResource RoleText}"
-                                                           VerticalOptions="Center"/>
-                                                    <Image Source="caret_down_icon.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
-                                                </HorizontalStackLayout>
-                                            </Border>
-                                        </Border>
                                     </Grid>
 
-                                    <!-- Empty meal: the same height as a full card, so all cards match -->
-                                    <Grid HeightRequest="318" IsVisible="{Binding IsEmpty}">
+                                    <!-- Empty meal -->
+                                    <Grid HeightRequest="200" IsVisible="{Binding IsEmpty}">
                                         <VerticalStackLayout Spacing="12" VerticalOptions="Center">
                                             <Label Text="אין מתכונים בארוחה זו"
                                                    Style="{StaticResource SecondaryText}"

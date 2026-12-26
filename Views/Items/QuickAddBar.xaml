@@ -7,14 +7,18 @@
 
     <!-- Layout is forced LTR so the plus sits on the left; the entry itself is RTL for Hebrew text.
          Collapsed: only the pill is visible. Focused: the pill slides right and the plus comes out from behind it. -->
-    <Grid HeightRequest="52">
+    <Grid MinimumHeightRequest="52">
 
         <!-- Plus segment: sits behind the pill and peeks out on its left side -->
         <Border x:Name="PlusSegment" HorizontalOptions="Start" WidthRequest="90" Opacity="0" InputTransparent="True"
                 BackgroundColor="{StaticResource BarPlusBackground}" Stroke="{StaticResource BarBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 26">
-            <ImageButton Source="add_icon.svg" Command="{Binding Command, Source={x:Reference Root}}" Clicked="OnPlusClicked"
-                         HorizontalOptions="Start" VerticalOptions="Center"
-                         WidthRequest="42" HeightRequest="42" Padding="9" Margin="3,0,0,0" BackgroundColor="Transparent" />
+            <!-- A plain image with a fixed size: an ImageButton with padding can render this icon tiny or blank -->
+            <Grid WidthRequest="42" HeightRequest="42" Margin="3,0,0,0" HorizontalOptions="Start" VerticalOptions="Center" BackgroundColor="Transparent">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPlusClicked" />
+                </Grid.GestureRecognizers>
+                <Image Source="add_icon.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
         </Border>
 
         <!-- Text pill -->
@@ -34,6 +38,23 @@
                        TextColor="{StaticResource Black}"
                        BackgroundColor="Transparent"
                        VerticalOptions="Center" />
+
+                <!-- Multi-line mode (steps): grows upwards with the text, scrolls inside after about five lines -->
+                <Editor x:Name="InputEditor"
+                        Grid.Column="0"
+                        IsVisible="False"
+                        AutoSize="TextChanges"
+                        MaximumHeightRequest="120"
+                        Margin="0,4"
+                        Text="{Binding Text, Source={x:Reference Root}}"
+                        Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                        Focused="OnEntryFocused"
+                        Unfocused="OnEntryUnfocused"
+                        FlowDirection="RightToLeft"
+                        FontSize="16"
+                        TextColor="{StaticResource Black}"
+                        BackgroundColor="Transparent"
+                        VerticalOptions="Center" />
 
                 <Image Grid.Column="1" Source="pencil_light_withline_icon.svg"
                        WidthRequest="22" HeightRequest="22" Opacity="0.6" VerticalOptions="Center" />
