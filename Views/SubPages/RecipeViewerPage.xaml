@@ -157,6 +157,8 @@
 
                                                     <Label Text="{Binding Name}" FontSize="16" TextColor="Black"/>
 
+                                                    <Label Text="{Binding Note}" FontSize="14" TextColor="#5C5C5C" VerticalOptions="Center"/>
+
                                                 </HorizontalStackLayout>
 
                                             </Grid>

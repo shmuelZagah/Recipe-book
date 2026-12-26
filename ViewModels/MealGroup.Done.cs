@@ -25,6 +25,9 @@ public partial class MealGroup
 
     public bool HasMealsNow() => Meals.Count > 0;
 
+    /// <summary>The home card shows all its dishes (opened with "N more"). Only the card reads it.</summary>
+    public bool IsCardExpanded { get; set; }
+
     #endregion
     //--------------
 

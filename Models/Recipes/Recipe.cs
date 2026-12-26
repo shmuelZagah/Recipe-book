@@ -27,6 +27,14 @@ public partial class Recipe : ObservableObject
     public string Servings { get; set; }
     public double Rating { get; set; }
 
+    /// <summary>The dish types of the recipe, separated by commas: קינוח, עיקרית, פתיחה, תוספת. A recipe can have several (bread is a side of a soup).</summary>
+    [FirestoreProperty("DishTypes")]
+    public string DishTypes { get; set; } = "";
+
+    /// <summary>חלבי, בשרי or פרווה. Empty when the kosher setting was off while the recipe was saved.</summary>
+    [FirestoreProperty("KosherType")]
+    public string KosherType { get; set; } = "";
+
     //-----------------------
     #region Image Handling 
     //-----------------------
@@ -81,6 +89,8 @@ public partial class Recipe : ObservableObject
                 { "Name", i.Name ?? "" },
                 { "Quantity", i.Quantity ?? 0.0 },
                 { "Unit", i.Unit ?? "" },
+                { "Note", i.Note ?? "" },
+                { "RawText", i.RawText ?? "" },
                 { "OrderIndex", i.OrderIndex }
             }).ToList();
         }
@@ -96,6 +106,8 @@ public partial class Recipe : ObservableObject
                         Name = dict.ContainsKey("Name") ? dict["Name"]?.ToString() : "",
                         Quantity = dict.ContainsKey("Quantity") && dict["Quantity"] != null ? Convert.ToDouble(dict["Quantity"]) : 0.0,
                         Unit = dict.ContainsKey("Unit") ? dict["Unit"]?.ToString() : "",
+                        Note = dict.ContainsKey("Note") ? dict["Note"]?.ToString() ?? "" : "",
+                        RawText = dict.ContainsKey("RawText") ? dict["RawText"]?.ToString() ?? "" : "",
                         OrderIndex = dict.ContainsKey("OrderIndex") && dict["OrderIndex"] != null ? Convert.ToInt32(dict["OrderIndex"]) : 0
                     });
                 }

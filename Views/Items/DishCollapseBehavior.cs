@@ -8,38 +8,36 @@ namespace Recipe_book.Views.Items;
 
 /// <summary>
 /// Animates a dish row on the home card: when the dish is done the picture shrinks away and the row
-/// gets lower, leaving the name and the tick. Un-ticking brings everything back.
-/// Expects the Border's content to be a Grid whose first child is the picture.
+/// gets lower by itself (its height follows the content), leaving the name and the tick.
+/// Un-ticking brings everything back. Expects the picture to be the first child of the Grid.
 /// </summary>
-public class DishCollapseBehavior : Behavior<Border>
+public class DishCollapseBehavior : Behavior<Grid>
 {
-    private const double ExpandedHeight = 74;
-    private const double CollapsedHeight = 44;
-    private const double ImageSize = 56;
+    private const double ImageSize = 52;
     private const double Gap = 12;
     private const string AnimationName = "DishCollapse";
 
-    private Border _border;
+    private Grid _row;
     private ScheduledMealDisplay _dish;
 
-    protected override void OnAttachedTo(Border border)
+    protected override void OnAttachedTo(Grid row)
     {
-        base.OnAttachedTo(border);
-        _border = border;
-        border.BindingContextChanged += OnBindingContextChanged;
-        Track(border.BindingContext as ScheduledMealDisplay);
+        base.OnAttachedTo(row);
+        _row = row;
+        row.BindingContextChanged += OnBindingContextChanged;
+        Track(row.BindingContext as ScheduledMealDisplay);
     }
 
-    protected override void OnDetachingFrom(Border border)
+    protected override void OnDetachingFrom(Grid row)
     {
-        border.BindingContextChanged -= OnBindingContextChanged;
-        border.AbortAnimation(AnimationName);
+        row.BindingContextChanged -= OnBindingContextChanged;
+        row.AbortAnimation(AnimationName);
         Track(null);
-        _border = null;
-        base.OnDetachingFrom(border);
+        _row = null;
+        base.OnDetachingFrom(row);
     }
 
-    private void OnBindingContextChanged(object sender, EventArgs e) => Track(_border?.BindingContext as ScheduledMealDisplay);
+    private void OnBindingContextChanged(object sender, EventArgs e) => Track(_row?.BindingContext as ScheduledMealDisplay);
 
     private void Track(ScheduledMealDisplay dish)
     {
@@ -60,45 +58,36 @@ public class DishCollapseBehavior : Behavior<Border>
 
     private void Apply(bool done, bool animated)
     {
-        if (_border?.Content is not Grid grid || grid.Children.FirstOrDefault() is not VisualElement image) return;
+        if (_row == null || _row.Children.FirstOrDefault() is not VisualElement image) return;
 
-        double height = done ? CollapsedHeight : ExpandedHeight;
         double size = done ? 0 : ImageSize;
         double gap = done ? 0 : Gap;
         double opacity = done ? 0 : 1;
 
-        _border.AbortAnimation(AnimationName);
+        _row.AbortAnimation(AnimationName);
 
         if (!animated)
         {
-            Set(grid, image, height, size, gap, opacity);
+            Set(image, size, gap, opacity);
             image.IsVisible = !done;
             return;
         }
 
-        double h0 = From(_border.HeightRequest, done ? ExpandedHeight : CollapsedHeight);
-        double s0 = From(image.WidthRequest, done ? ImageSize : 0);
-        double g0 = grid.ColumnSpacing;
+        double s0 = image.WidthRequest < 0 ? (done ? ImageSize : 0) : image.WidthRequest;
+        double g0 = _row.ColumnSpacing;
         double o0 = image.Opacity;
 
         image.IsVisible = true;
 
-        new Animation(t => Set(grid, image,
-                h0 + (height - h0) * t,
-                s0 + (size - s0) * t,
-                g0 + (gap - g0) * t,
-                o0 + (opacity - o0) * t))
-            .Commit(_border, AnimationName, 16, 240, Easing.CubicInOut, (_, _) => image.IsVisible = !done);
+        new Animation(t => Set(image, s0 + (size - s0) * t, g0 + (gap - g0) * t, o0 + (opacity - o0) * t))
+            .Commit(_row, AnimationName, 16, 240, Easing.CubicInOut, (_, _) => image.IsVisible = !done);
     }
 
-    private static double From(double current, double fallback) => current < 0 ? fallback : current;
-
-    private void Set(Grid grid, VisualElement image, double height, double size, double gap, double opacity)
+    private void Set(VisualElement image, double size, double gap, double opacity)
     {
-        _border.HeightRequest = height;
         image.WidthRequest = size;
-        image.HeightRequest = size; // a picture that is still 56 high would keep the whole row tall
+        image.HeightRequest = size; // a picture that is still 52 high would keep the row tall
         image.Opacity = opacity;
-        grid.ColumnSpacing = gap;
+        _row.ColumnSpacing = gap;
     }
 }

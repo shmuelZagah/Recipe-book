@@ -723,20 +723,8 @@ public partial class ShoppingListViewModel : ObservableObject
     /// <summary>Parses a typed line, learns from it, and adds it to the open list or template (merged into the same product when it is already there).</summary>
     private async Task AddTypedLineAsync(string text)
     {
+        if (await IngredientEntry.ParseAsync(text) is not { } line) return;
         var lexicon = Lexicon.Current;
-        var line = IngredientParser.Parse(text, lexicon);
-        if (string.IsNullOrWhiteSpace(line.Name)) return;
-
-        if (line.NewUnit is { } word) // an unfamiliar first word: probably a typo of a known unit, otherwise a new unit
-        {
-            var close = lexicon.Suggest(word, Kind.Unit).Take(4).ToList();
-            if (close.Count > 0 && await Prompts.ChooseAsync($"'{word}' לא מוכרת כיחידה. למה התכוונת?", "זו יחידה חדשה", close) is { } guess)
-            {
-                lexicon.Learn($"{word} {line.NameSurface}", $"{guess} {line.NameSurface}", Kind.Alias); // next time it is fixed automatically
-                line = IngredientParser.Parse(text.Replace(word, guess), lexicon);
-            }
-            else lexicon.Learn(word, word, Kind.Unit);
-        }
 
         var conversion = await ConversionForAsync(line);
         if (conversion == null) return;

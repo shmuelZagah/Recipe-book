@@ -144,39 +144,6 @@ public partial class DailyMealsControl : ContentView
         _snapTimer?.Start();
     }
 
-    // ---- "More dishes below" chip ----
-
-    private void OnDishesScrolled(object sender, ScrolledEventArgs e) => UpdateMoreChip((ScrollView)sender);
-
-    // Raised by the ScrollView and by the list inside it
-    private void OnDishesResized(object sender, EventArgs e)
-    {
-        var scroll = sender as ScrollView ?? (sender as Element)?.Parent as ScrollView;
-        if (scroll != null) Dispatcher.Dispatch(() => UpdateMoreChip(scroll));
-    }
-
-    /// <summary>Shows how many dishes are still (partly) below the visible area.</summary>
-    private static void UpdateMoreChip(ScrollView scroll)
-    {
-        if (scroll.Parent is not Grid grid || scroll.Content is not Layout list) return;
-        if (grid.Children.OfType<Border>().FirstOrDefault() is not { Content: Layout content } chip) return;
-        if (content.Children.OfType<Label>().FirstOrDefault() is not { } label) return;
-
-        double visibleBottom = scroll.ScrollY + scroll.Height;
-        int hidden = scroll.Height > 0
-            ? list.Children.OfType<VisualElement>().Count(dish => dish.Frame.Bottom > visibleBottom + 8)
-            : 0;
-
-        label.Text = hidden == 1 ? "עוד מתכון אחד" : $"עוד {hidden} מתכונים";
-        chip.IsVisible = hidden > 0;
-    }
-
-    private async void OnMoreTapped(object sender, TappedEventArgs e)
-    {
-        if ((sender as Element)?.Parent is Grid grid && grid.Children.OfType<ScrollView>().FirstOrDefault() is { } scroll)
-            await scroll.ScrollToAsync(0, scroll.ScrollY + scroll.Height * 0.7, true);
-    }
-
     private void UpdateDots()
     {
         int count = DotsContainer.Children.Count;

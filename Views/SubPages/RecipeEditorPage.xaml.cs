@@ -17,9 +17,6 @@ namespace Recipe_book.Views.SubPages;
 
 public partial class RecipeEditorPage : ContentPage
 {
-    private bool _isAddingNewRow = false;
-    private bool _forceKeyboard = false;
-    private Dictionary<object, Entry> _activeEntries = new();
 
     private bool _isWarmingUp = false;
     private bool _hasWarmedUp = false;
@@ -192,192 +189,14 @@ public partial class RecipeEditorPage : ContentPage
 #endif
         });
     }
-
-    private void OnFooterAddIngredientTapped(object sender, TappedEventArgs e)
-    {
-        _isAddingNewRow = true;
-        _forceKeyboard = true;
-        if (BindingContext is RecipeEditorViewModel vm) vm.AddIngredientCommand.Execute(null);
-    }
-
-    private void OnFooterAddStepTapped(object sender, TappedEventArgs e)
-    {
-        _isAddingNewRow = true;
-        _forceKeyboard = true;
-        if (BindingContext is RecipeEditorViewModel vm) vm.AddStepCommand.Execute(null);
-    }
     #endregion
 
-    #region Row Flow & Native Keyboard Control
+    #region Navigation
 
     private async void OnBackButtonClicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("..");
     }
 
-    private void FocusNatively(VisualElement element, bool forceKeyboard)
-    {
-        MainThread.BeginInvokeOnMainThread(async () =>
-        {
-#if ANDROID
-            if (element.Handler?.PlatformView is EditText native)
-            {
-                native.RequestFocus();
-
-                if (forceKeyboard)
-                {
-                    var imm = (InputMethodManager)native.Context.GetSystemService(Android.Content.Context.InputMethodService);
-
-                    int attempts = 0;
-                    while (!native.HasWindowFocus && attempts < 20)
-                    {
-                        await Task.Delay(10);
-                        attempts++;
-                    }
-
-                    imm?.ShowSoftInput(native, ShowFlags.Implicit);
-                }
-                return;
-            }
-#endif
-            element.Focus();
-        });
-    }
-
-    private void OnQuantityCompleted(object sender, EventArgs e)
-    {
-        if (sender is Entry entry && entry.Parent is Grid grid)
-        {
-            var picker = grid.Children.OfType<Picker>().FirstOrDefault();
-            picker?.Focus();
-        }
-    }
-
-    private void OnUnitChanged(object sender, EventArgs e)
-    {
-        if (_isAddingNewRow) return;
-
-        if (sender is Picker picker && picker.Parent is Grid grid)
-        {
-            var quantityEntry = grid.Children.OfType<Entry>().FirstOrDefault(c => Grid.GetColumn(c) == 0);
-            var nameEntry = grid.Children.OfType<Entry>().FirstOrDefault(c => Grid.GetColumn(c) == 2);
-
-            if (nameEntry != null)
-            {
-                if (string.IsNullOrEmpty(nameEntry.Text) && string.IsNullOrEmpty(quantityEntry?.Text)) return;
-
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    FocusNatively(nameEntry, forceKeyboard: true);
-                });
-            }
-        }
-    }
-
-    private void OnNameCompleted(object sender, EventArgs e)
-    {
-        _isAddingNewRow = true;
-        _forceKeyboard = false;
-        if (BindingContext is RecipeEditorViewModel vm) vm.AddIngredientCommand.Execute(null);
-    }
-
-    private void OnStepCompleted(object sender, EventArgs e)
-    {
-        _isAddingNewRow = true;
-        _forceKeyboard = true;
-        if (BindingContext is RecipeEditorViewModel vm) vm.AddStepCommand.Execute(null);
-    }
-
-    private void OnSeamlessEntryLoaded(object sender, EventArgs e)
-    {
-        if (sender is Entry entry)
-        {
-#if ANDROID
-            if (entry.Handler?.PlatformView is EditText editText)
-            {
-                editText.SetOnEditorActionListener(new CustomAndroidEditorActionListener(() =>
-                {
-                    MainThread.BeginInvokeOnMainThread(() =>
-                    {
-                        _isAddingNewRow = true;
-
-                        if (BindingContext is RecipeEditorViewModel vm)
-                        {
-                            if (entry.BindingContext is Ingredient)
-                            {
-                                _forceKeyboard = false;
-                                vm.AddIngredientCommand.Execute(null);
-                            }
-                            else if (entry.BindingContext is RecipeStep step)
-                            {
-                                _forceKeyboard = true;
-                                vm.AddStepCommand.Execute(null);
-                            }
-                        }
-                    });
-                }));
-            }
-#endif
-        }
-    }
-
-    private void OnQuantityLoaded(object sender, EventArgs e)
-    {
-        if (sender is Entry entry && entry.BindingContext is Ingredient ingredient)
-        {
-            _activeEntries[ingredient] = entry;
-
-            if (_isAddingNewRow && BindingContext is RecipeEditorViewModel vm)
-            {
-                if (ingredient == vm.IngredientsList.LastOrDefault())
-                {
-                    _isAddingNewRow = false;
-                    FocusNatively(entry, _forceKeyboard);
-                }
-            }
-        }
-    }
-
-    private void OnStepDescriptionLoaded(object sender, EventArgs e)
-    {
-        OnSeamlessEntryLoaded(sender, e);
-
-        if (sender is Entry entry && entry.BindingContext is RecipeStep step)
-        {
-            _activeEntries[step] = entry;
-
-            if (_isAddingNewRow && BindingContext is RecipeEditorViewModel vm)
-            {
-                if (step == vm.StepsList.LastOrDefault())
-                {
-                    _isAddingNewRow = false;
-                    FocusNatively(entry, _forceKeyboard);
-                }
-            }
-        }
-    }
     #endregion
 }
-
-#if ANDROID
-public class CustomAndroidEditorActionListener : Java.Lang.Object, TextView.IOnEditorActionListener
-{
-    private readonly Action _onEnter;
-
-    public CustomAndroidEditorActionListener(Action onEnter)
-    {
-        _onEnter = onEnter;
-    }
-
-    public bool OnEditorAction(TextView v, ImeAction actionId, Android.Views.KeyEvent e)
-    {
-        if (actionId == ImeAction.Next || actionId == ImeAction.Done ||
-           (e != null && e.KeyCode == Android.Views.Keycode.Enter && e.Action == Android.Views.KeyEventActions.Down))
-        {
-            _onEnter?.Invoke();
-            return true;
-        }
-        return false;
-    }
-}
-#endif

@@ -17,18 +17,12 @@
              BackgroundColor="#F5F5F5">
 
     <ContentPage.Resources>
-        <!-- Ingredient Item Template -->
+        <!-- Ingredient Item Template: one line of text, parsed into quantity / unit / product when saved -->
         <DataTemplate x:Key="IngredientTemplate" x:DataType="models:Ingredient">
-            <Border StrokeShape="RoundRectangle 10" Stroke="#EEEEEE" StrokeThickness="1" BackgroundColor="White" Padding="5" Margin="20,0,20,8">
-                <Grid ColumnDefinitions="60, 90, *, Auto">
-                    <Entry Grid.Column="0" Text="{Binding Quantity}" TextColor="Black" PlaceholderColor="Gray" Keyboard="Numeric" HorizontalTextAlignment="Center" BackgroundColor="Transparent" Placeholder="0" VerticalOptions="Center" ReturnType="Next" Completed="OnQuantityCompleted" Loaded="OnQuantityLoaded">
-                        <Entry.Behaviors>
-                            <behaviors:NumericValidationBehavior />
-                        </Entry.Behaviors>
-                    </Entry>
-                    <Picker Grid.Column="1" ItemsSource="{Binding Source={x:Reference RecipeEditor}, Path=BindingContext.AvailableUnits}" TextColor="Black" SelectedItem="{Binding Unit}" HorizontalTextAlignment="Center" BackgroundColor="Transparent" VerticalOptions="Center" SelectedIndexChanged="OnUnitChanged" />
-                    <Entry Grid.Column="2" Text="{Binding Name}" TextColor="Black" PlaceholderColor="Gray" Placeholder="שם המצרך..." BackgroundColor="Transparent" VerticalOptions="Center" ReturnType="Next" Loaded="OnSeamlessEntryLoaded" Completed="OnNameCompleted" />
-                    <ImageButton Grid.Column="3" Source="minus_icon.svg" HeightRequest="25" WidthRequest="25" Opacity="0.6" VerticalOptions="Center" Margin="0,0,5,0" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=RemoveIngredientCommand}" CommandParameter="{Binding .}"/>
+            <Border StrokeShape="RoundRectangle 10" Stroke="#EEEEEE" StrokeThickness="1" BackgroundColor="White" Padding="10,5" Margin="20,0,20,8">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Editor Grid.Column="0" Text="{Binding RawText}" AutoSize="TextChanges" TextColor="Black" BackgroundColor="Transparent" FontSize="16" VerticalOptions="Center" Margin="0,0,5,0" />
+                    <ImageButton Grid.Column="1" Source="minus_icon.svg" HeightRequest="25" WidthRequest="25" Opacity="0.6" VerticalOptions="Center" Margin="0,0,5,0" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=RemoveIngredientCommand}" CommandParameter="{Binding .}"/>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -37,9 +31,9 @@
         <DataTemplate x:Key="StepTemplate" x:DataType="models:RecipeStep">
             <Border StrokeShape="RoundRectangle 10" Stroke="#EEEEEE" StrokeThickness="1" BackgroundColor="White" Padding="10,5" Margin="20,0,20,8">
                 <Grid ColumnDefinitions="30, *, Auto, Auto">
-                    <Label Grid.Column="0" Text="{Binding StepNumber, StringFormat='{0}.'}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalOptions="Center" HorizontalOptions="Center" Margin="0,0,0,0"/>
-                    <Entry Grid.Column="1" Text="{Binding Description}" Placeholder="תיאור" PlaceholderColor="Gray" TextColor="Black" BackgroundColor="Transparent" FontSize="15" VerticalOptions="Center" Margin="5,0" ReturnType="Next" Loaded="OnStepDescriptionLoaded" Completed="OnStepCompleted" />
-                    <Border Grid.Column="2" StrokeShape="RoundRectangle 8" Stroke="{StaticResource Primary}" StrokeThickness="1" Padding="8,4" Margin="5,0,5,0" VerticalOptions="Center" HeightRequest="30">
+                    <Label Grid.Column="0" Text="{Binding StepNumber, StringFormat='{0}.'}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalOptions="Start" HorizontalOptions="Center" Margin="0,10,0,0"/>
+                    <Editor Grid.Column="1" Text="{Binding Description}" AutoSize="TextChanges" Placeholder="תיאור" PlaceholderColor="Gray" TextColor="Black" BackgroundColor="Transparent" FontSize="15" VerticalOptions="Center" Margin="5,0" />
+                    <Border Grid.Column="2" StrokeShape="RoundRectangle 8" Stroke="{StaticResource Primary}" StrokeThickness="1" Padding="8,4" Margin="5,5,5,0" VerticalOptions="Start" HeightRequest="30">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=ToggleOptionalStepCommand}" CommandParameter="{Binding .}"/>
                         </Border.GestureRecognizers>
@@ -66,8 +60,51 @@
                             </Style>
                         </Border.Style>
                     </Border>
-                    <ImageButton Grid.Column="3" Source="minus_icon.svg" HeightRequest="25" WidthRequest="25" Opacity="0.6" VerticalOptions="Center" Margin="0,0,5,0" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=RemoveStepCommand}" CommandParameter="{Binding .}"/>
+                    <ImageButton Grid.Column="3" Source="minus_icon.svg" HeightRequest="25" WidthRequest="25" Opacity="0.6" VerticalOptions="Start" Margin="0,7,5,0" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=RemoveStepCommand}" CommandParameter="{Binding .}"/>
                 </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Dish type chip: several can be selected -->
+        <DataTemplate x:Key="DishChipTemplate" x:DataType="vm:ChoiceOption">
+            <Border Grid.Column="{Binding Index}" HeightRequest="42" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E0E0E0" BackgroundColor="White">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=ToggleDishTypeCommand}" CommandParameter="{Binding .}"/>
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                        <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold" TextColor="#555555" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+        </DataTemplate>
+
+        <!-- Kosher segment: one of three, looks like the sliding toggle bar -->
+        <DataTemplate x:Key="KosherSegmentTemplate" x:DataType="vm:ChoiceOption">
+            <Border Grid.Column="{Binding Index}" StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="Transparent">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditorViewModel}}, Path=SelectKosherCommand}" CommandParameter="{Binding .}"/>
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#555555" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
             </Border>
         </DataTemplate>
     </ContentPage.Resources>
@@ -86,9 +123,9 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" RowDefinitions="*, Auto">
             <!-- Single ScrollView wrapping the entire page -->
-            <ScrollView x:Name="MainScroll" BackgroundColor="Transparent">
+            <ScrollView x:Name="MainScroll" Grid.Row="0" BackgroundColor="Transparent">
                 <VerticalStackLayout Spacing="0">
 
                     <!-- Shared Header for both lists -->
@@ -115,6 +152,22 @@
                                 <items:FloatingEntryControl Grid.Column="1" Text="{Binding Servings}" Placeholder="כמות מנות" Keyboard="Text" />
                             </Grid>
 
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="סוג מנה" FontSize="14" FontAttributes="Bold" TextColor="#555555" />
+                                <Grid ColumnDefinitions="*, *, *, *" ColumnSpacing="8"
+                                      BindableLayout.ItemsSource="{Binding DishTypeOptions}"
+                                      BindableLayout.ItemTemplate="{StaticResource DishChipTemplate}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowKosher}">
+                                <Label Text="כשרות" FontSize="14" FontAttributes="Bold" TextColor="#555555" />
+                                <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" BackgroundColor="{StaticResource Secondary}" HeightRequest="48" Padding="4">
+                                    <Grid ColumnDefinitions="*, *, *" ColumnSpacing="4"
+                                          BindableLayout.ItemsSource="{Binding KosherOptions}"
+                                          BindableLayout.ItemTemplate="{StaticResource KosherSegmentTemplate}" />
+                                </Border>
+                            </VerticalStackLayout>
+
                             <togglebars:SlidingToggleBar
                                 RightText="מצרכים" 
                                 RightIcon="list_dashes_icon.svg"
@@ -133,16 +186,6 @@
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding IngredientsList}"
                                                  BindableLayout.ItemTemplate="{StaticResource IngredientTemplate}" />
 
-                            <!-- Ingredients Footer -->
-                            <Border StrokeShape="RoundRectangle 12" Stroke="#CCCCCC" StrokeThickness="2" StrokeDashArray="4,4" BackgroundColor="Transparent" Margin="20,10,20,0" Padding="15,10">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnFooterAddIngredientTapped"/>
-                                </Border.GestureRecognizers>
-                                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
-                                    <Label Text="+" FontSize="20" FontAttributes="Bold" TextColor="Gray" VerticalOptions="Center" TranslationY="-2"/>
-                                    <Label Text="הוסף מצרך חדש" FontSize="15" FontAttributes="Bold" TextColor="Gray" VerticalOptions="Center"/>
-                                </HorizontalStackLayout>
-                            </Border>
                         </VerticalStackLayout>
 
                         <!-- Steps Section -->
@@ -150,16 +193,6 @@
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding StepsList}"
                                                  BindableLayout.ItemTemplate="{StaticResource StepTemplate}" />
 
-                            <!-- Steps Footer -->
-                            <Border StrokeShape="RoundRectangle 12" Stroke="#CCCCCC" StrokeThickness="2" StrokeDashArray="4,4" BackgroundColor="Transparent" Margin="20,10,20,0" Padding="15,10">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnFooterAddStepTapped"/>
-                                </Border.GestureRecognizers>
-                                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
-                                    <Label Text="+" FontSize="20" FontAttributes="Bold" TextColor="Gray" VerticalOptions="Center" TranslationY="-2"/>
-                                    <Label Text="הוסף שלב חדש" FontSize="15" FontAttributes="Bold" TextColor="Gray" VerticalOptions="Center"/>
-                                </HorizontalStackLayout>
-                            </Border>
                         </VerticalStackLayout>
 
                     </Grid>
@@ -167,7 +200,19 @@
                 </VerticalStackLayout>
             </ScrollView>
 
-            <Grid x:Name="LoadingCover" BackgroundColor="#F5F5F5" ZIndex="10" />
+            <!-- Bottom bar: ingredients are typed as free text lines, steps as text that grows upwards -->
+            <Grid Grid.Row="1" BackgroundColor="#F5F5F5" Padding="14,8,14,10">
+                <items:QuickAddBar IsVisible="{Binding IsIngredientsMode}" Text="{Binding IngredientInput, Mode=TwoWay}" Placeholder="הוסף מצרכים" Command="{Binding AddIngredientFromTextCommand}" />
+
+                <Border IsVisible="{Binding IsStepsMode}" MinimumHeightRequest="52" BackgroundColor="White" Stroke="{StaticResource BarBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 26">
+                    <Grid ColumnDefinitions="*, Auto" Padding="18,4,6,4" ColumnSpacing="6">
+                        <Editor Grid.Column="0" Text="{Binding StepInput}" AutoSize="TextChanges" MaximumHeightRequest="120" Placeholder="הוסף שלב" PlaceholderColor="Gray" FontSize="16" TextColor="Black" BackgroundColor="Transparent" VerticalOptions="Center" />
+                        <ImageButton Grid.Column="1" Source="add_icon.svg" Command="{Binding AddStepFromTextCommand}" WidthRequest="42" HeightRequest="42" Padding="10" CornerRadius="21" BackgroundColor="{StaticResource BarPlusBackground}" VerticalOptions="End" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid x:Name="LoadingCover" Grid.RowSpan="2" BackgroundColor="#F5F5F5" ZIndex="10" />
         </Grid>
     </Grid>
 </ContentPage>

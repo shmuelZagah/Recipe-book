@@ -25,34 +25,49 @@
                         <ContentView WidthRequest="310" Padding="10,0">
 
                             <Border Style="{StaticResource CardBorderStyle}"
-                                    HeightRequest="400"
-                                    VerticalOptions="Center"
-                                    Padding="14,10,14,14">
+                                    VerticalOptions="Start"
+                                    StrokeShape="RoundRectangle 24"
+                                    Padding="16,12,16,16">
 
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=GoToScheduleCommand}" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
 
-                                <Grid RowDefinitions="Auto, *, Auto" RowSpacing="10">
+                                <!-- Card height is 400 when collapsed: 12 + 44 + 10 + 264 + 10 + 44 + 16.
+                                     264 must match CollapsedAreaHeight in DailyMealsControl.Expand.cs -->
+                                <VerticalStackLayout Spacing="10">
 
-                                    <!-- Header: name + time in the middle, "add recipe" on the left once the meal has dishes -->
-                                    <Grid Grid.Row="0" ColumnDefinitions="44, *, 44">
-                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                            <Label Text="{Binding GroupName}"
-                                                   FontFamily="RubikBold"
-                                                   FontSize="22"
-                                                   TextColor="{StaticResource RoleText}"
-                                                   HorizontalOptions="Center"/>
+                                    <!-- Header: time (right), meal name (middle), "add recipe" (left, once the meal has dishes) -->
+                                    <Grid ColumnDefinitions="76, *, 76">
 
-                                            <Label Text="{Binding TimeText}"
-                                                   FontFamily="RubikRegular"
-                                                   FontSize="15"
-                                                   TextColor="{StaticResource RoleTextSecondary}"
-                                                   HorizontalOptions="Center"/>
-                                        </VerticalStackLayout>
+                                        <Border Grid.Column="0"
+                                                HorizontalOptions="Start" VerticalOptions="Center"
+                                                HeightRequest="28" Padding="10,0"
+                                                StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                                BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                                                <Image Source="clock_icon.svg" WidthRequest="16" HeightRequest="16" VerticalOptions="Center"/>
+                                                <Label Text="{Binding TimeText}"
+                                                       FontFamily="RubikBold"
+                                                       FontSize="13"
+                                                       TextColor="{StaticResource RoleText}"
+                                                       VerticalOptions="Center"/>
+                                            </HorizontalStackLayout>
+                                        </Border>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding GroupName}"
+                                               FontFamily="RubikBold"
+                                               FontSize="22"
+                                               TextColor="{StaticResource RoleText}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               LineBreakMode="TailTruncation"/>
 
                                         <ImageButton Grid.Column="2"
                                                      Source="add_icon.svg"
+                                                     HorizontalOptions="End"
+                                                     VerticalOptions="Center"
                                                      WidthRequest="44" HeightRequest="44" Padding="10"
                                                      BackgroundColor="Transparent"
                                                      IsVisible="{Binding HasMeals}"
@@ -60,117 +75,118 @@
                                                      CommandParameter="{Binding .}"/>
                                     </Grid>
 
-                                    <!-- Dishes, with a "more below" chip while some don't fit -->
-                                    <Grid Grid.Row="1" IsVisible="{Binding HasMeals}">
-                                        <ScrollView VerticalScrollBarVisibility="Never"
-                                                    Scrolled="OnDishesScrolled"
-                                                    SizeChanged="OnDishesResized">
-                                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}"
-                                                                 Spacing="10"
-                                                                 Padding="0,0,0,30"
-                                                                 SizeChanged="OnDishesResized">
-                                                <BindableLayout.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:ScheduledMealDisplay">
+                                    <!-- Dishes. No inner scrolling: "N more" opens the card instead (DailyMealsControl.Expand.cs) -->
+                                    <Grid StyleId="DishArea" HeightRequest="264" IsClippedToBounds="True" IsVisible="{Binding HasMeals}">
 
-                                                        <Border Style="{StaticResource TileBorder}" StrokeShape="RoundRectangle 14" Padding="8,0">
-<Border.Behaviors>
-<controls:DishCollapseBehavior/>
-</Border.Behaviors>
-                                                            <Border.GestureRecognizers>
+                                        <VerticalStackLayout VerticalOptions="Start"
+                                                             BindableLayout.ItemsSource="{Binding Meals}"
+                                                             SizeChanged="OnDishListSizeChanged">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ScheduledMealDisplay">
+
+                                                    <!-- One dish: picture, name (wraps), tick, and a thin divider under it -->
+                                                    <Grid RowDefinitions="Auto, 1">
+
+                                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, 44" ColumnSpacing="12"
+                                                              BackgroundColor="Transparent"
+                                                              SizeChanged="OnDishListSizeChanged">
+                                                            <Grid.Behaviors>
+                                                                <controls:DishCollapseBehavior/>
+                                                            </Grid.Behaviors>
+                                                            <Grid.GestureRecognizers>
                                                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=OpenDishCommand}"
                                                                                       CommandParameter="{Binding .}"/>
-                                                            </Border.GestureRecognizers>
+                                                            </Grid.GestureRecognizers>
 
-                                                            <!-- A done dish shrinks to its name and tick (tap the tick to undo) -->
-                                                            <Grid ColumnDefinitions="Auto, *, 44" ColumnSpacing="12">
+                                                            <!-- The picture must stay the first child: DishCollapseBehavior shrinks it when the dish is done -->
+                                                            <Border Grid.Column="0"
+                                                                    WidthRequest="52" HeightRequest="52"
+                                                                    Margin="0,6"
+                                                                    VerticalOptions="Center"
+                                                                    StrokeShape="RoundRectangle 14"
+                                                                    StrokeThickness="0"
+                                                                    BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                                                <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
+                                                            </Border>
 
-                                                                <Border Grid.Column="0"
-                                                                        WidthRequest="56" HeightRequest="56"
- VerticalOptions="Center"
-                                                                        StrokeShape="RoundRectangle 12"
-                                                                        StrokeThickness="0"
-                                                                        BackgroundColor="{StaticResource RoleSurfaceAlt}">
-                                                                    <Image Source="{Binding RecipeDetails.DisplayImage}" Aspect="AspectFill"/>
-                                                                </Border>
+                                                            <Label Grid.Column="1"
+                                                                   Text="{Binding RecipeDetails.Title}"
+                                                                   FontFamily="RubikBold"
+                                                                   FontSize="16"
+                                                                   TextColor="{StaticResource RoleText}"
+                                                                   MaxLines="3"
+                                                                   LineBreakMode="TailTruncation"
+                                                                   Margin="0,6"
+                                                                   VerticalOptions="Center">
+                                                                <Label.Triggers>
+                                                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                                        <Setter Property="TextColor" Value="{StaticResource RoleTextSecondary}"/>
+                                                                    </DataTrigger>
+                                                                </Label.Triggers>
+                                                            </Label>
 
-                                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                                                    <Label Text="{Binding RecipeDetails.Title}"
-                                                                           FontFamily="RubikBold"
-                                                                           FontSize="16"
-                                                                           TextColor="{StaticResource RoleText}"
-                                                                           LineBreakMode="TailTruncation">
-                                                                        <Label.Triggers>
-                                                                            <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
-                                                                                <Setter Property="TextColor" Value="{StaticResource RoleTextSecondary}"/>
-                                                                                <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                                                            </DataTrigger>
-                                                                        </Label.Triggers>
-                                                                    </Label>
-                                                                    <Label Text="{Binding RecipeDetails.PrepTime}"
-                                                                               Style="{StaticResource SecondaryText}"
- IsVisible="{Binding HasPrepTime}">
-                                                                            <Label.Triggers>
-                                                                                <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
-                                                                                    <Setter Property="IsVisible" Value="False"/>
-                                                                                </DataTrigger>
-                                                                            </Label.Triggers>
-                                                                        </Label>
-                                                                </VerticalStackLayout>
+                                                            <controls:TickBoxControl Grid.Column="2"
+                                                                                     VerticalOptions="Center"
+                                                                                     IsChecked="{Binding IsDone}"
+                                                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleMealDoneCommand}"
+                                                                                     CommandParameter="{Binding .}"/>
+                                                        </Grid>
 
-                                                                <controls:TickBoxControl Grid.Column="2"
-                                                                                         VerticalOptions="Center"
-                                                                                         IsChecked="{Binding IsDone}"
-                                                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleMealDoneCommand}"
-                                                                                         CommandParameter="{Binding .}"/>
-                                                            </Grid>
-                                                        </Border>
+                                                        <BoxView Grid.Row="1" HeightRequest="1" Color="{StaticResource RoleOutline}"/>
+                                                    </Grid>
 
-                                                    </DataTemplate>
-                                                </BindableLayout.ItemTemplate>
-                                            </VerticalStackLayout>
-                                        </ScrollView>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
 
+                                        <!-- "N more dishes" / "show less" strip: sits over the bottom of the area -->
                                         <Border IsVisible="False"
                                                 VerticalOptions="End"
-                                                HorizontalOptions="Center"
-                                                Padding="12,4"
-                                                StrokeShape="RoundRectangle 13"
+                                                HeightRequest="40"
+                                                StrokeShape="Rectangle"
                                                 StrokeThickness="0"
-                                                BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                                BackgroundColor="{StaticResource RoleSurface}">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnMoreTapped"/>
                                             </Border.GestureRecognizers>
-                                            <HorizontalStackLayout Spacing="4">
-                                                <Label FontFamily="RubikBold"
-                                                       FontSize="12"
-                                                       TextColor="{StaticResource RoleText}"
-                                                       VerticalOptions="Center"/>
-                                                <Image Source="caret_down_icon.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
-                                            </HorizontalStackLayout>
+
+                                            <Border HorizontalOptions="Center" VerticalOptions="Center"
+                                                    HeightRequest="26" Padding="12,0"
+                                                    StrokeShape="RoundRectangle 13" StrokeThickness="0"
+                                                    BackgroundColor="{StaticResource RoleSurfaceAlt}">
+                                                <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                                                    <Label FontFamily="RubikBold" FontSize="12"
+                                                           TextColor="{StaticResource RoleText}"
+                                                           VerticalOptions="Center"/>
+                                                    <Image Source="caret_down_icon.svg" WidthRequest="12" HeightRequest="12" VerticalOptions="Center"/>
+                                                </HorizontalStackLayout>
+                                            </Border>
                                         </Border>
                                     </Grid>
 
-                                    <!-- Empty meal -->
-                                    <VerticalStackLayout Grid.Row="1" Spacing="12" VerticalOptions="Center" IsVisible="{Binding IsEmpty}">
-                                        <Label Text="אין מתכונים בארוחה זו"
-                                               Style="{StaticResource SecondaryText}"
-                                               FontSize="14"
-                                               HorizontalOptions="Center"/>
-                                        <Button Text="הוספת מתכון"
-                                                Style="{StaticResource SecondaryButton}"
-                                                HorizontalOptions="Center"
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
-                                                CommandParameter="{Binding .}"/>
-                                    </VerticalStackLayout>
+                                    <!-- Empty meal: the same height as a full card, so all cards match -->
+                                    <Grid HeightRequest="318" IsVisible="{Binding IsEmpty}">
+                                        <VerticalStackLayout Spacing="12" VerticalOptions="Center">
+                                            <Label Text="אין מתכונים בארוחה זו"
+                                                   Style="{StaticResource SecondaryText}"
+                                                   FontSize="14"
+                                                   HorizontalOptions="Center"/>
+                                            <Button Text="הוספת מתכון"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    HorizontalOptions="Center"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=AddRecipeToMealCommand}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </VerticalStackLayout>
+                                    </Grid>
 
-                                    <Button Grid.Row="2"
-                                            Text="סיימתי את הארוחה"
+                                    <Button Text="סיימתי את הארוחה"
                                             Style="{StaticResource PrimaryButton}"
                                             IsVisible="{Binding HasMeals}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=CompleteMealCommand}"
                                             CommandParameter="{Binding .}"/>
 
-                                </Grid>
+                                </VerticalStackLayout>
                             </Border>
                         </ContentView>
                     </DataTemplate>

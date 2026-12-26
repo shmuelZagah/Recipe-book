@@ -31,7 +31,10 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
     /// Toggles the UI between Ingredients mode (true) and Steps mode (false).
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStepsMode))]
     private bool isIngredientsMode = true;
+
+    public bool IsStepsMode => !IsIngredientsMode;
 
     [ObservableProperty]
     private string recipeImage;
@@ -59,6 +62,24 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
     [ObservableProperty]
     private string pageTitle = "צור מתכון";
 
+    /// <summary>The ingredient line being typed in the bottom bar.</summary>
+    [ObservableProperty]
+    private string ingredientInput = "";
+
+    /// <summary>The step being typed in the bottom bar.</summary>
+    [ObservableProperty]
+    private string stepInput = "";
+
+    /// <summary>The kosher field is shown (and required) only while the kosher setting is on.</summary>
+    [ObservableProperty]
+    private bool showKosher = KosherSetting.IsOn;
+
+    public ObservableCollection<ChoiceOption> DishTypeOptions { get; } = Options("קינוח", "עיקרית", "פתיחה", "תוספת");
+    public ObservableCollection<ChoiceOption> KosherOptions { get; } = Options(KosherSetting.Dairy, KosherSetting.Meat, KosherSetting.Parve);
+
+    private static ObservableCollection<ChoiceOption> Options(params string[] names) =>
+        new(names.Select((name, index) => new ChoiceOption { Name = name, Index = index }));
+
 
     #endregion
     //--------------
@@ -74,18 +95,14 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
+        ShowKosher = KosherSetting.IsOn;
+
         if (query.ContainsKey("RecipeToEdit"))
         {
             if (query["RecipeToEdit"] is Recipe recipe)
             {
                 LoadRecipeForEditing(recipe);
             }
-        }
-        else
-        {
-            // Default empty state for a new recipe
-            if (IngredientsList.Count == 0) AddIngredient();
-            if (StepsList.Count == 0) AddStep();
         }
     }
 
@@ -99,10 +116,17 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
         PrepTime = recipe.PrepTime; 
         Servings = recipe.Servings;
 
+        var types = (recipe.DishTypes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var option in DishTypeOptions) option.IsSelected = types.Contains(option.Name);
+        foreach (var option in KosherOptions) option.IsSelected = option.Name == recipe.KosherType;
+
         var ingredients = await _database.GetIngredientsAsync(recipe.Id);
         IngredientsList.Clear();
         foreach (var item in ingredients.OrderBy(i => i.OrderIndex))
+        {
+            if (string.IsNullOrWhiteSpace(item.RawText)) item.RawText = $"{item.Quantity:0.##} {item.Unit} {item.Name}".Trim(); // saved before free-text entry existed
             IngredientsList.Add(item);
+        }
 
         var steps = await _database.GetStepsAsync(recipe.Id);
         StepsList.Clear();
@@ -166,6 +190,22 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
             return;
         }
 
+        // Whatever is still typed in the bottom bars counts as added
+        if (!string.IsNullOrWhiteSpace(IngredientInput)) await AddIngredientFromTextAsync();
+        if (!string.IsNullOrWhiteSpace(StepInput)) AddStepFromText();
+
+        if (!DishTypeOptions.Any(o => o.IsSelected))
+        {
+            await Application.Current.MainPage.DisplayAlert("חסר סוג מנה", "בחר לפחות סוג מנה אחד: קינוח, עיקרית, פתיחה או תוספת.", "אישור");
+            return;
+        }
+
+        if (ShowKosher && !KosherOptions.Any(o => o.IsSelected))
+        {
+            await Application.Current.MainPage.DisplayAlert("חסרה כשרות", "בחר אם המתכון חלבי, בשרי או פרווה.", "אישור");
+            return;
+        }
+
         bool isNewRecipe = _existingRecipeId == 0;
         Recipe recipeToSave;
 
@@ -199,6 +239,8 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
         recipeToSave.Description = RecipeDescription;
         recipeToSave.PrepTime = PrepTime; 
         recipeToSave.Servings = Servings;
+        recipeToSave.DishTypes = string.Join(",", DishTypeOptions.Where(o => o.IsSelected).Select(o => o.Name));
+        recipeToSave.KosherType = ShowKosher ? KosherOptions.FirstOrDefault(o => o.IsSelected)?.Name ?? "" : "";
 
         await _database.SaveRecipeAsync(recipeToSave);
 
@@ -206,7 +248,7 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
         if (!isNewRecipe)
         {
             var existingIngredients = await _database.GetIngredientsAsync(_existingRecipeId);
-            var currentIngredientIds = IngredientsList.Select(i => i.Id).ToList();
+            var currentIngredientIds = IngredientsList.Where(i => !string.IsNullOrWhiteSpace(i.RawText)).Select(i => i.Id).ToList();
             foreach (var dbIng in existingIngredients)
             {
                 if (!currentIngredientIds.Contains(dbIng.Id))
@@ -226,8 +268,9 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
         for (int i = 0; i < IngredientsList.Count; i++)
         {
             var ingredient = IngredientsList[i];
-            if (!string.IsNullOrWhiteSpace(ingredient.Name))
+            if (!string.IsNullOrWhiteSpace(ingredient.RawText))
             {
+                IngredientEntry.Reparse(ingredient); // the text may have been edited in its card
                 ingredient.RecipeId = recipeToSave.Id;
                 ingredient.OrderIndex = i;
                 await _database.SaveIngredientAsync(ingredient);
@@ -299,17 +342,16 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
     #region Ingredients Management
     //--------------
 
+    /// <summary>Adds the line typed in the bottom bar as an ingredient. The bar is cleared first so the next one can be typed right away.</summary>
     [RelayCommand]
-    public void AddIngredient()
+    public async Task AddIngredientFromTextAsync()
     {
-        var emptyItem = new Ingredient
-        {
-            Name = "",
-            Quantity = null,
-            Unit = "יחידות"
-        };
+        string text = IngredientInput?.Trim() ?? "";
+        IngredientInput = "";
+        if (text == "") return;
 
-        IngredientsList.Add(emptyItem);
+        if (await IngredientEntry.CreateAsync(text) is { } ingredient)
+            IngredientsList.Add(ingredient);
     }
 
     [RelayCommand]
@@ -328,18 +370,15 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
     #region Steps Management
     //--------------
 
+    /// <summary>Adds the text typed in the bottom bar as the next step.</summary>
     [RelayCommand]
-    public void AddStep()
+    public void AddStepFromText()
     {
-        var newStep = new RecipeStep
-        {
-            Description = "",
-            StepNumber = StepsList.Count + 1,
-            IsOptional = false,
-            IsCompleted = false
-        };
+        string text = StepInput?.Trim() ?? "";
+        StepInput = "";
+        if (text == "") return;
 
-        StepsList.Add(newStep);
+        StepsList.Add(new RecipeStep { Description = text, StepNumber = StepsList.Count + 1 });
     }
 
     [RelayCommand]
@@ -356,6 +395,16 @@ public partial class RecipeEditorViewModel : ObservableObject, IQueryAttributabl
     {
         for (int i = 0; i < StepsList.Count; i++)
             StepsList[i].StepNumber = i + 1;
+    }
+
+    [RelayCommand]
+    public void ToggleDishType(ChoiceOption option) => option.IsSelected = !option.IsSelected;
+
+    /// <summary>The kosher types are exclusive: choosing one clears the others.</summary>
+    [RelayCommand]
+    public void SelectKosher(ChoiceOption option)
+    {
+        foreach (var other in KosherOptions) other.IsSelected = other == option;
     }
 
     [RelayCommand]

@@ -2,11 +2,33 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Recipe_book.Views.Pages.SettingsPage"
-             Title="SettingsPage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Shell.NavBarIsVisible="False"
+             FlowDirection="RightToLeft"
+             BackgroundColor="#F5F5F5">
+
+    <Grid RowDefinitions="Auto, *">
+
+        <!-- Header, same as the recipe editor -->
+        <Border Grid.Row="0" BackgroundColor="White" StrokeThickness="0" ZIndex="5">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,4" Opacity="0.05" Radius="6" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="Auto, *" Padding="20,15,20,15" VerticalOptions="Center" TranslationY="6">
+                <ImageButton Grid.Column="0" Source="arrow_right_icon.svg" WidthRequest="24" HeightRequest="24" BackgroundColor="Transparent" VerticalOptions="Center" Clicked="OnBackButtonClicked" />
+                <Label Grid.Column="1" Text="הגדרות" Style="{StaticResource SubHeadline}" FontSize="20" Margin="15,0,0,0" HorizontalOptions="Start" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="1" Padding="20,25,20,15" Spacing="12">
+            <Border StrokeShape="RoundRectangle 10" Stroke="#EEEEEE" StrokeThickness="1" BackgroundColor="White" Padding="16,14">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                        <Label Text="כשרות" FontSize="16" FontAttributes="Bold" TextColor="Black" />
+                        <Label Text="הצגת שדה חלבי / בשרי / פרווה במתכונים. כשהאפשרות כבויה, הצעות הארוחה לא מתחשבות בכשרות." FontSize="13" TextColor="#5C5C5C" />
+                    </VerticalStackLayout>
+                    <Switch x:Name="KosherSwitch" Grid.Column="1" VerticalOptions="Center" OnColor="{StaticResource Primary}" Toggled="OnKosherToggled" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

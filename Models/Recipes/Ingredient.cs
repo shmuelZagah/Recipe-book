@@ -29,6 +29,16 @@ public partial class Ingredient : ObservableObject
     [property: FirestoreProperty("Unit")]
     private string unit = "יחידות";
 
+    /// <summary>Remarks typed with the ingredient ("קצוץ דק", "לפי הטעם"). They stay with the product and are not part of its name.</summary>
+    [ObservableProperty]
+    [property: FirestoreProperty("Note")]
+    private string note = "";
+
+    /// <summary>The line exactly as the user typed it. The editor shows and edits this text; quantity, unit and name are parsed from it.</summary>
+    [ObservableProperty]
+    [property: FirestoreProperty("RawText")]
+    private string rawText = "";
+
     /// <summary>
     /// Maintains the order in which the ingredient is displayed within the recipe.
     /// </summary>
